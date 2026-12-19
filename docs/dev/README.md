@@ -1,22 +1,25 @@
 # Development & Team Archive
 
-Internal engineering workflow, team coordination, research data collection, usability testing, and evaluation reports for BriefReady live here so the repository root stays focused on the product.
+Engineering workflows, per-member contribution sheets, handoffs, research datasets documentation, usability sessions, and verification logs live here so the repository root stays focused on the product.
 
-## Team & Workflow
+## Team & Contributions
 
-- [HANDOFF.md](./HANDOFF.md) — Lead-owned current team state
+- [team/README.md](./team/README.md) — **Team AKATSUKI ownership matrix & contribution index**
+  - [Janardhan S (Team Leader · Backend, Verifier, Privacy & Eval)](./team/janardhan/CONTRIBUTIONS.md)
+  - [Sameer S (AI Pipeline Lead · LLM Extraction, Divergence Probe & Question Compiler)](./team/sameer/CONTRIBUTIONS.md)
+  - [Nikhil Sk (Frontend & UX Lead · Glacier Mint UI, TipTap Editor & Playwright E2E)](./team/nikhil/CONTRIBUTIONS.md)
+  - [Teja L A (Research & Product Lead · Schemas, Corpus, Lexicon & Eval Data)](./team/teja/CONTRIBUTIONS.md)
+- [HANDOFF.md](./HANDOFF.md) — Lead-owned current integrated repository state
 - [PROGRESS.md](./PROGRESS.md) — Generated team progress board (`npm run progress`)
-- [handoff/](./handoff/) — Per-member handoff notes and cross-owner requests
-- [progress/](./progress/) — Append-only per-member session logs
-- [team/](./team/) — Per-member task lists and phase prompts
+- [handoff/](./handoff/) & [progress/](./progress/) — Raw per-member handoff state and append-only session logs
 - [SETUP.md](./SETUP.md) · [WORKFLOW.md](./WORKFLOW.md) · [OWNERSHIP.md](./OWNERSHIP.md) · [PHASES.md](./PHASES.md) · [MERGE_GUIDE.md](./MERGE_GUIDE.md)
 
 ## Research, Testing & Reports
 
-- [research/](./research/) — Request corpus notes, P2.2 annotation agreement (`κ = 0.6180`), and P2.4/P3.1 leads
-- [user-testing/](./user-testing/) — P4.1 usability session script and participant scaffolds
-- [test-notes/](./test-notes/) — Full verified benchmark logs, Chrome DevTools / Axe audits, and final PDF plan
-- [report/](./report/) — Measured evaluation & round report
-- [demo/](./demo/) — 3-minute live walkthrough script
+- [test-notes/](./test-notes/README.md) — **Master Round 3 QA scorecard**, raw JSON reports, Chrome DevTools/Axe logs, and `n = 9` live Google Form usability results
+- [research/](./research/) — `52`-request corpus summary, P2.2 annotation agreement (`κ = 0.6180`), P2.4 `13` interviews & `25` survey responses
+- [user-testing/](./user-testing/) — `P4.1` think-aloud protocol and `[AWAITING INPUT]` participant lab scaffolds
+- [report/README.md](./report/README.md) — Round report summary
+- [demo/README.md](./demo/README.md) — 3-minute live walkthrough script
 
-For product architecture, pipeline stages, and data contracts, see the top-level [docs/](../) directory.
+For product architecture, pipeline stages, contracts, and evaluation targets, see the top-level [docs/](../) directory and [README.md](../../README.md).

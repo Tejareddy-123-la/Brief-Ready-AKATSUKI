@@ -2,41 +2,60 @@
 
 **Turn vague client project requests into evidence-backed briefs — without silent assumptions.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-brief--ready--akatsuki.vercel.app-0f172a?style=flat-square)](https://brief-ready-akatsuki.vercel.app)
+[![Live App](https://img.shields.io/badge/Live%20App-brief--ready--akatsuki.vercel.app-0f172a?style=flat-square)](https://brief-ready-akatsuki.vercel.app/)
+[![Product PDF](<https://img.shields.io/badge/Submission%20PDF-Updated%20Plan%20(22p)-1e3a8a?style=flat-square>)](./docs/Updated%20plan%20PDF%20for%20BriefReady.pdf)
 [![License: MIT](https://img.shields.io/badge/License-MIT-10b981?style=flat-square)](./LICENSE)
 [![Node >= 22](https://img.shields.io/badge/Node-%3E%3D22-334155?style=flat-square)](./package.json)
 
 BriefReady never asks an AI _"what does the client want?"_. Instead, it separates **reading** from **deciding**: an LLM points at exact spans and proposes two faithful interpretations (strictest vs. broadest), while deterministic code verifies every quote, computes interpretation spread, assembles a template-only brief, and prioritizes short multiple-choice questions for the client.
 
-> **Live App:** https://brief-ready-akatsuki.vercel.app
+> **Live App:** https://brief-ready-akatsuki.vercel.app/ · **Final Product Report (PDF):** [Updated plan PDF for BriefReady.pdf](./docs/Updated%20plan%20PDF%20for%20BriefReady.pdf) · **3-Minute Demo Script:** [docs/dev/demo/README.md](./docs/dev/demo/README.md)
+
+---
+
+## Judge & Reviewer Quick Map
+
+| Area                              | Summary                                                                                                                                                     | Deep-Dive Links                                                                                                                                                                                                                                              |
+| --------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Submission Report (PDF)**       | 22-page technical specification, evaluation evidence, user research, Round 3 updates, and product roadmap                                                   | [Updated plan PDF for BriefReady.pdf](./docs/Updated%20plan%20PDF%20for%20BriefReady.pdf)                                                                                                                                                                    |
+| **Architecture & Pipeline**       | Stateless Next.js routes, browser PII masking, deterministic verifier, `Promise.allSettled` LLM stages, Groq + NVIDIA NIM fallback                          | [ARCHITECTURE.md](./docs/ARCHITECTURE.md) · [PIPELINE.md](./docs/PIPELINE.md) · [SYSTEM_DESIGN.md](./docs/SYSTEM_DESIGN.md) · [DATA_FLOW.md](./docs/DATA_FLOW.md)                                                                                            |
+| **Contracts & Decisions**         | Strict Zod API/LLM schemas and recorded engineering trade-offs (`D-1`–`D-8`)                                                                                | [CONTRACTS.md](./docs/CONTRACTS.md) · [DECISIONS.md](./docs/DECISIONS.md) · [FEATURES.md](./docs/FEATURES.md)                                                                                                                                                |
+| **Test & Benchmark Evidence**     | `0%` unsupported `Confirmed`, `87.67%` missing recall, `52/52` corpus stress, WCAG 2.1 AA (`0` serious/critical Axe issues), `LCP 345ms`, `n = 9` live form | [Test Notes Index](./docs/dev/test-notes/README.md) · [Eval Benchmarks](./docs/dev/test-notes/eval-benchmarks.md) · [Browser & A11y](./docs/dev/test-notes/browser-and-a11y-tests.md)                                                                        |
+| **User Research & Live Feedback** | `52`-request corpus, `30`-request two-annotator study (`κ = 0.6180`), `13` interviews, `25` P2.4 surveys, `n = 9` live site evaluations                     | [Research Summary](./docs/dev/research/README.md) · [P2.4 Findings](./docs/dev/research/p2.4-summary.md) · [Live Form (n=9)](./docs/dev/test-notes/user-feedback.md)                                                                                         |
+| **Team AKATSUKI Contributions**   | Role ownership (`npm run boundaries`) and per-member verified code/dataset contributions                                                                    | [Team Overview](./docs/dev/team/README.md) · [Janardhan](./docs/dev/team/janardhan/CONTRIBUTIONS.md) · [Sameer](./docs/dev/team/sameer/CONTRIBUTIONS.md) · [Nikhil](./docs/dev/team/nikhil/CONTRIBUTIONS.md) · [Teja](./docs/dev/team/teja/CONTRIBUTIONS.md) |
 
 ---
 
 ## Why BriefReady?
 
-Freelancers, small agencies, and student teams routinely receive short, ambiguous requests such as `"Build a modern website quickly"`. Standard AI brief generators silently invent page counts, tech stacks, and timelines, turning guesses into text that looks like settled fact.
+Freelancers, small agencies, and student teams routinely receive short, ambiguous requests such as `"Build a modern website quickly"`. Standard AI brief generators silently invent page counts, tech stacks, and timelines — turning guesses into text that looks like settled fact. Across our `25` P2.4 practitioner survey responses, teams reported **50%–100% of requests arrive vague (median 80%)**, causing **12 to ~40 hours of unpaid rework (median 20)** in `9` numeric interview reports.
 
-BriefReady prevents silent assumptions through three core mechanisms:
+BriefReady eliminates silent assumptions with three deterministic mechanisms:
 
-1. **Decision Schemas (7 Project Types)** — Versioned JSON schemas (`website`, `landing_page`, `ecommerce`, `mobile_app`, `branding`, `content`, `other`) define required decision slots, criticality weights, dependency links (`blocks`), `friendly`/`formal` question phrasing, and concise (`<= 6`-word) tap-ready options for closed choices.
-2. **Grounding Verifier ("No quote, no Confirmed")** — Every extracted claim must map to an exact substring of the source text, contain no vague wording from the `82`-term `v4` lexicon, and match an agreed Probe reading before code labels it `Confirmed`. Ungrounded claims are rejected and logged.
-3. **Divergence Probe (Reader A vs. Reader B)** — Measures ambiguity instead of guessing. Reader A captures the narrowest faithful scope and Reader B captures the widest faithful scope; when they diverge, the slot stays `Unclear` with visible A/B spread that directly drives question ranking and answer choices.
+1. **Decision Schemas (`7` Project Types)** — Versioned JSON schemas ([`data/schemas/`](./data/schemas/)) cover `website`, `landing_page`, `ecommerce`, `mobile_app`, `branding`, `content`, and `other`, defining slot `criticality` (`1–3`), dependency `blocks`, `mergeGroup`, distinct `friendly`/`formal` prompts, and concise (`<= 6`-word / `<= 60`-char) tap-ready options.
+2. **Grounding Verifier ("No quote, no Confirmed")** — Every extracted claim must map to a UTF-16 exact substring in the original text ([verifier.ts](./src/server/pipeline/verifier.ts)), contain zero vague terms from the `82`-term `v4` lexicon ([vague-terms.json](./data/lexicon/vague-terms.json)), and agree with the Divergence Probe (`valueMatchesAgreedProbe()`, [labeler.ts](./src/server/pipeline/labeler.ts)). Ungrounded claims are rejected and logged.
+3. **Divergence Probe (Reader A vs. Reader B)** — Simulates the builder/client expectation gap: **Reader A** extracts the strictest faithful reading and **Reader B** extracts the broadest faithful reading ([probe.ts](./src/server/llm/probe.ts)). When readings drift (`1 week vs 4 weeks`), the slot stays `Unclear` with visible spread `%` driving question priority and answer choices.
 
 ---
 
-## Key Features
+## Complete Feature Set & The Three Improvements
 
-- **Glacier Mint Tabbed Workspace (`Review` · `Client questions` · `Client reply`)**
-  - **Interactive 3D Folder Preview:** Homepage preview opens an interactive example brief before pasting a request.
-  - **Original Request:** Live green (`Confirmed`) and amber (`Unclear` / vague) span highlighting synchronized on hover and keyboard focus.
-  - **Decision Ledger:** Slot-by-slot status (`✓ Confirmed`, `? Unclear`, `! Missing`, `✎ Builder decision`), exact cited quotes, Reader A/B readings with spread %, inline **Builder decision** edits with one-click revert, status filtering, and collapsible rejected-claims audit log.
-  - **Draft Brief (TipTap):** Editable ProseMirror brief with per-slot provenance marks, template-enforced `"To be confirmed"` placeholders for unsettled fields, automatic delivery checklist, and Markdown / plain-text export.
-- **Prioritized Client Questions** — Scores open slots by `criticality × spread × (1 + blocking)`, merges related slots via `mergeGroup`, caps at the top `5–7` questions (`Must ask` / `Optional`), toggles `Friendly` vs. `Formal` tone, supports dismiss/restore, and copies ready-to-send messages.
-- **Client-Reply Reconciliation** — Paste a client's follow-up reply to verify new answers (`From reply · Confirmed` with reply quote provenance) and surface contradictions as explicit Conflicts without silently overwriting `Confirmed` or `Builder decision` items.
-- **Multi-Provider Resilience, Privacy & Accessibility**
-  - Emails, URLs (`http`/`https`/`wa.me/`), phone numbers, and heuristic greeting/sign-off names are masked in the browser (`[NAME_1]`, `[EMAIL_1]`, `[REPLY_EMAIL_1]`, etc.) before leaving the client and restored locally (`src/lib/privacy/mask.ts`).
-  - Zero server-side storage or logging of request/reply text; optional opt-in `localStorage` draft persistence stays on the user's device.
-  - Multi-provider LLM client (`Groq` primary with automatic `NVIDIA NIM` fallback on `429`/outage when `NVIDIA_API_KEY` is configured), route-namespaced per-IP rate limiting (`20 req/min`, optional Upstash Redis REST with in-memory fallback), `32 KiB` body cap, strict Zod validation, automatic `rules_only` fallback, and WCAG 2.0/2.1 AA compliance (`0` serious/critical Axe violations).
+### Core Shipped Features (`v0.1.0`)
+
+- **Glacier Mint Tabbed Workspace (`Review` · `Client questions` · `Client reply`)** — Self-hosted typography (`Manrope` + `DM Serif Display`), responsive mobile layout (`375x812`), and interactive CSS **3D Folder Example Brief** preview on the homepage ([src/components/](./src/components/)).
+- **Original Request Highlighter** — Live green (`Confirmed`) and amber (`Unclear` / vague) span highlights synchronized on hover and keyboard focus without dropping overlapping spans ([HighlightedRequest.tsx](./src/components/HighlightedRequest.tsx)).
+- **Decision Ledger** — Filterable accordion showing status via **icon + text + color** (`✓ Confirmed`, `? Unclear`, `! Missing`, `✎ Builder decision`), cited quotes, Reader A/B spread bars with WCAG 2.5.3 `Use A` / `Use B` quick picks, inline `Builder decision` edits with one-click revert, and a collapsible **Rejected ungrounded claims** audit log ([LedgerPane.tsx](./src/components/LedgerPane.tsx)).
+- **Template Brief Editor (TipTap)** — ProseMirror brief composed deterministically (`composeBrief()`) with per-slot provenance marks, `"To be confirmed"` unresolved fields, an auto-generated delivery checklist, and Markdown / plain-text export ([BriefEditorPane.tsx](./src/components/BriefEditorPane.tsx), [src/shared/](./src/shared/)).
+- **Prioritized Client Questions** — Scores open slots by `criticality × spread × (1 + blocking)` (`D-5`), merges related slots, caps at `5–7` questions (`Must ask` / `Optional`), toggles `Friendly` vs. `Formal` tone, allows dismiss/restore, and copies client-ready messages ([compiler.ts](./src/server/questions/compiler.ts), [ClientQuestionsPane.tsx](./src/components/ClientQuestionsPane.tsx)).
+- **Privacy, Resilience & Accessibility** — Browser PII masking (`maskPII()` for emails, URLs/`wa.me/`, international/WhatsApp phones, greeting/sign-off names, plus `REPLY_` namespacing; [mask.ts](./src/lib/privacy/mask.ts)), opt-in `localStorage` drafts, stateless `32 KiB`-capped routes, route-namespaced `20 req/min` rate limiting (Upstash Redis REST + in-memory fallback; [rate-limit.ts](./src/server/pipeline/rate-limit.ts)), automatic `Groq → NVIDIA NIM` failover ([client.ts](./src/server/llm/client.ts)), deterministic `rules_only` offline fallback, and strict WCAG 2.0/2.1 AA compliance (`0` severe Axe violations).
+
+### The Three Committed Improvements (Judged Across Rounds 2 & 3)
+
+| #     | Improvement                                 | What Was Built & Measured Proof                                                                                                                                                                                                                                                                                                                                |
+| ----- | ------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **1** | **Divergence Probe with Visible Spread**    | `runProbe()` + `computeSpread()` surface Reader A vs. Reader B readings and `%` spread directly in ledger cards, `Use A`/`Use B` picks, and multiple-choice client question options.                                                                                                                                                                           |
+| **2** | **Grounding Verifier & 25-Case Eval**       | Exact-span verifier + rejected-claims audit log + CI eval harness. Measured on `25` gold cases (`120b`): **`0%` unsupported `Confirmed`**, **`87.67%` missing-slot recall**, **`0` crashes**, `52/52` corpus stress pass.                                                                                                                                      |
+| **3** | **Client-Reply Reconciliation (`Round 3`)** | `POST /api/reconcile` verifies follow-up reply spans (`From reply · Confirmed`), flags contradictions as Conflicts, and preserves `Builder decision` items. Option C (`valueMatchesAgreedProbe` + prompt `v1.4.5`) lifted promotion recall `7×` (**`7.69% → 53.85%`**) and conflict recall `2×` (**`25% → 50%`**) with **`0` hallucinations** (`gpt-oss-20b`). |
 
 ---
 
@@ -44,96 +63,107 @@ BriefReady prevents silent assumptions through three core mechanisms:
 
 ```text
 Browser (Next.js Client)
-  ├─ maskPII() ──► [NAME_1], [EMAIL_1], [PHONE_1], [REPLY_EMAIL_1] (stays in browser)
-  └─ POST /api/analyze | POST /api/reconcile
+  ├─ Interactive 3D Example Preview & 3-Tab Workspace (Review | Client questions | Client reply)
+  ├─ maskPII() ──► [NAME_1], [EMAIL_1], [PHONE_1], [URL_1], [REPLY_EMAIL_1] (never leaves browser unmasked)
+  └─ POST /api/analyze  |  POST /api/reconcile
          │
          ▼
-Stateless Next.js API Routes (per-IP 20/min rate limit, 32 KiB cap, Zod input validation)
-  ├─ Deterministic NLP: classifyProject(), findVagueTerms() (v4 82-term lexicon)
+Stateless Next.js API Routes (20 req/min rate limit via Upstash Redis REST / Map · 32 KiB body cap · Zod validation)
+  ├─ Deterministic NLP: findVagueTerms() (v4 82-term lexicon) + classifyProject() (EN/FR/ES/Hinglish cues)
   ├─ LLM Stages (Promise.allSettled):
-  │    ├─ extractClaims() / extractReplyClaims()  ──┐  Groq (openai/gpt-oss-120b)
-  │    └─ runProbe() (Reader A vs. Reader B)       ──┼─► + optional NVIDIA NIM fallback
-  ├─ Grounding & Labelling: verifyQuote() (UTF-16 spans), labelSlots(), reconcile()
-  └─ Compile Questions: compileQuestions() (top 5–7 prioritized, friendly/formal)
+  │    ├─ extractClaims() / extractReplyClaims()  ──┐  Groq SDK (openai/gpt-oss-120b, reasoning_effort="low")
+  │    └─ runProbe() (Reader A vs. Reader B)       ──┼─► + automatic NVIDIA NIM fallback (qwen/qwen4-35b-a3b)
+  ├─ Grounding & Labelling: verifyQuote() (UTF-16 spans), labelSlots() / reconcile() (valueMatchesAgreedProbe)
+  └─ Compiler & Composer: compileQuestions() (top 5–7) + composeBrief() ("To be confirmed" template)
          │
          ▼
 Browser Unmask + Render
-  └─ unmaskResponse() / unmaskReconcileResponse() ─► Ledger + TipTap Brief + Questions
+  └─ unmaskResponse() / unmaskReconcileResponse() ─► Ledger + TipTap Brief + Prioritized Questions
 ```
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · TipTap · Zod · `chrono-node` · Groq SDK (`openai/gpt-oss-120b`) + NVIDIA NIM fallback (`qwen/qwen4-35b-a3b`) · Vitest · Playwright · `@axe-core/playwright`
-
-For detailed technical specifications, see:
-
-- [Architecture Overview](./docs/ARCHITECTURE.md)
-- [System Design & Failure Modes](./docs/SYSTEM_DESIGN.md)
-- [Analysis Pipeline & Labelling Flowchart](./docs/PIPELINE.md)
-- [Data Flow & State Transitions](./docs/DATA_FLOW.md)
-- [Shared Contracts](./docs/CONTRACTS.md) · [Design Decisions](./docs/DECISIONS.md)
-- [Full Test Notes & Benchmark Logs](./docs/dev/test-notes/README.md)
+**Tech Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · TipTap (ProseMirror) · Zod · `chrono-node` · Groq SDK (`openai/gpt-oss-120b`) + NVIDIA NIM (`qwen/qwen4-35b-a3b`) · Upstash Redis REST (optional) · Vitest · Playwright · `@axe-core/playwright` · Vercel · GitHub Actions CI
 
 ---
 
 ## Measured Evaluation & QA Report
 
-Measured across our `25`-case gold benchmark (`data/eval/gold/`), `10` reply reconciliation fixtures (`data/eval/replies/`), `52`-request corpus stress suite (`data/corpus/`), `30`-request human annotation study, Playwright + `@axe-core/playwright`, and production Chrome DevTools audits:
+All figures below come directly from executed test suites, eval reports, browser traces, and recorded user surveys (see [docs/dev/test-notes/README.md](./docs/dev/test-notes/README.md)):
 
-| Benchmark / Gate                                 | Measured Result                                                            | Scope & Notes                                                                                                                       |
-| ------------------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| **Unsupported Confirmed rate (full LLM)**        | **`0%` (`0` unsupported)**                                                 | `npm run eval:full` (`25` gold cases, `0` crashes on `openai/gpt-oss-120b`)                                                         |
-| **Missing-slot recall (full LLM)**               | **`87.67%` (`0.8767`)**                                                    | `25` gold cases (`openai/gpt-oss-120b`, exceeds `>= 85%` target; `p50: 14.0s`)                                                      |
-| **Tool vs. gold Cohen's κ (full LLM)**           | **`0.3986`**                                                               | `25` gold cases (`openai/gpt-oss-120b`, up from Round 2 `0.3279`; `104/129` confirmed slots conservatively fell back to `unclear`)  |
-| **Reply reconciliation (`eval:reconcile:full`)** | **`53.85%` promotion recall · `50%` conflict recall · `0` hallucinations** | `10` reply fixtures (`001..010`, post-Option C `gpt-oss-20b`; up from `7.69%` promotion & `25%` conflict pre-fix)                   |
-| **52-request corpus stress suite**               | **`52/52` pass (`0` crashes, `0` unsupported Confirmed)**                  | [corpus-smoke.test.ts](./src/server/pipeline/corpus-smoke.test.ts) (`~1.0–2.1s`)                                                    |
-| **Automated test & build suite**                 | **`38` Vitest files (`214` tests) + `2` Playwright + Axe + `next build`**  | `npm run check`, `npm run boundaries`, `npm run e2e` (`0` critical/serious WCAG 2.1 AA issues)                                      |
-| **Live full-stack E2E (`RUN_LIVE_E2E=1`)**       | **Pass (`49.0s` on `120b`)**                                               | Section 8 worked example + PII/injection + reply conflict + `400`/`413` ([live-smoke.spec.ts](./e2e/live-smoke.spec.ts))            |
-| **Production performance & Lighthouse**          | **`LCP 345ms`, `CLS 0.00` · A11y `100` · SEO `100`**                       | Chrome DevTools trace + Lighthouse on `npm run start` (`/favicon.ico` `404` fixed post-audit)                                       |
-| **Human–human annotation agreement**             | **`74.69%` (`298/399`), `κ = 0.6180`**                                     | `30` corpus requests independently labeled across `7` schemas                                                                       |
-| **Primary research (P2.4)**                      | **`13/13` positive interviews · `25` survey (`80%` median vague)**         | [p2.4-summary.md](./docs/dev/research/p2.4-summary.md) & [p2.4-survey-responses.csv](./docs/dev/research/p2.4-survey-responses.csv) |
-| **Live user feedback (`n = 9`)**                 | **`77.8%` send questions "As is" (`100%` usable) · `100%` saves time**     | [user-feedback.md](./docs/dev/test-notes/user-feedback.md) (`88.9%` 10s clarity, `4/5` median ease & accuracy; `1` PDF request)     |
+| Benchmark / Gate                                   | Measured Result                                                            | Scope & Raw Logs                                                                                                                                                            |
+| -------------------------------------------------- | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Unsupported Confirmed rate (full LLM)**          | **`0%` (`0` unsupported)**                                                 | `npm run eval:full -- --report` (`25` gold cases `001..025`, `openai/gpt-oss-120b`, `0` crashes) ([raw JSON](./docs/dev/test-notes/eval-full-120b-report.json))             |
+| **Missing-slot recall (full LLM)**                 | **`87.67%` (`0.8767`)**                                                    | `25` gold cases (`openai/gpt-oss-120b`, exceeds `>= 85%` target; `p50: 14.0s`, `p95: 21.4s`)                                                                                |
+| **Tool vs. gold Cohen's `κ` (`pre-Option C`)**     | **`0.3986`** _(human baseline: `0.6180`)_                                  | `25` gold cases (`120b`, up from Round 2 `0.3279`; `104/129` confirmed slots conservatively fell back to `unclear` before Option C)                                         |
+| **Reply reconciliation (`eval:reconcile:full`)**   | **`53.85%` promotion recall · `50%` conflict recall · `0` hallucinations** | `10` reply fixtures (`001..010`, post-Option C `gpt-oss-20b`; `87.5%` promotion / `80%` conflict precision) ([raw JSON](./docs/dev/test-notes/eval-reconcile-postfix.json)) |
+| **52-request corpus stress suite**                 | **`52/52` pass (`0` crashes, `0` unsupported `Confirmed`)**                | [corpus-smoke.test.ts](./src/server/pipeline/corpus-smoke.test.ts) (`~1.0–2.1s`)                                                                                            |
+| **Automated test & build suite (`npm run check`)** | **`38` Vitest files (`214` tests) + `tsc` + `prettier` + `next build`**    | Zero errors across unit, API, pipeline, contract, security, and robustness suites                                                                                           |
+| **Playwright + `@axe-core/playwright` E2E**        | **`2/2` mocked + `1/1` live (`49.0s` on `120b`) · `0` severe Axe issues**  | Covers Landing, Review, Questions, Reply, mobile `375x812`, PII masking & prompt injection ([e2e/](./e2e/))                                                                 |
+| **Chrome DevTools & Lighthouse (`npm run start`)** | **Cold `LCP 345ms`, `CLS 0.00` · A11y `100` · SEO `100`**                  | Production audit ([browser-and-a11y-tests.md](./docs/dev/test-notes/browser-and-a11y-tests.md)); `/favicon.ico` `404` resolved                                              |
+| **Human–human annotation agreement (P2.2)**        | **`74.69%` (`298/399`), `κ = 0.6180`**                                     | `30` requests independently labeled across `7` schemas ([docs/dev/research/README.md](./docs/dev/research/README.md))                                                       |
+| **Primary practitioner research (P2.4)**           | **`13/13` positive interviews · `25` surveys (`80%` median vague)**        | [p2.4-summary.md](./docs/dev/research/p2.4-summary.md) · [p2.4-survey-responses.csv](./docs/dev/research/p2.4-survey-responses.csv)                                         |
+| **Live website feedback (`n = 9` Google Form)**    | **`77.8%` send questions "As is" (`100%` usable) · `100%` saves time**     | `88.9%` 10s clarity, `4/5` median ease & accuracy, `1` request for PDF download ([user-feedback.md](./docs/dev/test-notes/user-feedback.md))                                |
 
-See [docs/dev/test-notes/README.md](./docs/dev/test-notes/README.md) for the full confusion matrix, per-case breakdown, and Chrome DevTools audit logs.
+### Current Limitations & Roadmap (`v0.2` / `v0.3`)
 
-### Current Scope & Limitations
-
-- **Export & editor sync:** The Draft Brief exports as **Markdown** and **plain text** (browser Print/PDF export, `v1` Scope Baseline diff, and `#q=` Tap-to-Answer client links are queued on the roadmap). Typing manual edits inside the TipTap editor pauses automatic ledger sync until `Reset from ledger` is clicked, and manual TipTap prose edits are not persisted across reloads by the opt-in `localStorage` draft toggle.
-- **Conservative `κ` & language coverage:** Ambiguous or slightly differently phrased Extractor vs. Probe outputs intentionally fall back to `Unclear` (`κ = 0.3986` vs. human `0.6180`), protecting the `0%` unsupported-Confirmed invariant. Classifier (`classifier.ts`) covers English plus French, Spanish, and Hinglish cues; the `82`-term `v4` lexicon covers English, Hinglish, French, and Spanish phrasing.
-- **Fallback & privacy boundaries:** When all configured LLM providers fail or hit rate limits, `/api/analyze` falls back to deterministic `rules_only` mode. Client-side PII masking handles emails, URLs, and phones deterministically, while person names rely on greeting/sign-off heuristics rather than full NER (`D-7`).
-- **Rate limiting & user feedback:** The `20 req/min` per-IP limit uses optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) with in-memory fallback. `9` live-site Google Form evaluations are recorded in [user-feedback.md](./docs/dev/test-notes/user-feedback.md) (where `2/9` respondents rated ease `1/5` and `1` requested PDF export), while the `5` structured facilitator `P4.1` lab logs remain `[AWAITING INPUT]`.
+- **Queued `v0.2` / `v0.3` features (not shipped in `v0.1.0`):** Direct brief **PDF / Print Sign-Off export** (`@media print` sheet — requested in `n = 9` feedback), **`v1` Scope Baseline lock & Change-Order diff**, stateless **`#q=` Tap-to-Answer** mobile link, persistent TipTap manual edits across reloads (manual edits currently pause auto-sync until `Reset from ledger`), and semantic probe alignment to close `κ` toward `0.6180`.
+- **Fallback & language boundaries:** If Groq hits daily quota or network limits and no `NVIDIA_API_KEY` is configured, `/api/analyze` degrades safely to `rules_only` (detecting vague terms, missing slots, and template questions with nothing `Confirmed`). Browser name masking uses greeting/sign-off heuristics rather than full NER (`D-7`). `9` live Google Form evaluations are complete while the `5` formal facilitator think-aloud lab logs ([user-testing/](./docs/dev/user-testing/README.md)) remain `[AWAITING INPUT]`.
 
 ---
 
-## Quick Start
+## Clone & Run Locally (Quick Start)
 
-### Prerequisites
+BriefReady runs out of the box with **zero database** and **zero required API keys** (using deterministic `rules_only` mode when no LLM key is set, or **full LLM mode** with a free Groq / NVIDIA NIM key).
 
-- **Node.js** `>= 22` and `npm`
-- Optional: a [Groq](https://console.groq.com/) API key (`GROQ_API_KEY`) and/or [NVIDIA NIM](https://build.nvidia.com/) API key (`NVIDIA_API_KEY`) for full LLM analysis (without a key, the app runs safely in deterministic `rules_only` mode)
+### 1. Prerequisites
 
-### Run Locally
+- **Node.js `>= 22`** (`node -v`) and **npm** (`npm -v`)
+- **Git**
+- Optional (for `full` LLM analysis): a [Groq API key](https://console.groq.com/) (`GROQ_API_KEY`) and/or [NVIDIA NIM API key](https://build.nvidia.com/) (`NVIDIA_API_KEY`)
+
+### 2. Clone, Install & Start
+
+**macOS / Linux (bash / zsh):**
 
 ```bash
 git clone https://github.com/Tejareddy-123-la/Brief-Ready-AKATSUKI.git
 cd Brief-Ready-AKATSUKI
 npm ci
-cp .env.example .env.local   # Optional: set GROQ_API_KEY (and optional NVIDIA_API_KEY)
+cp .env.example .env.local   # Optional: add GROQ_API_KEY (and/or NVIDIA_API_KEY) inside .env.local
 npm run dev
 ```
 
-Open http://localhost:3000 in your browser.
+**Windows (PowerShell):**
 
-### Available Scripts
+```powershell
+git clone https://github.com/Tejareddy-123-la/Brief-Ready-AKATSUKI.git
+cd Brief-Ready-AKATSUKI
+npm ci
+Copy-Item .env.example .env.local   # Optional: add GROQ_API_KEY (and/or NVIDIA_API_KEY) inside .env.local
+npm run dev
+```
 
-| Script                                           | Purpose                                                                                             |
-| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
-| `npm run dev`                                    | Start local Next.js development server                                                              |
-| `npm run build`                                  | Build production Next.js bundle                                                                     |
-| `npm run check`                                  | Run `typecheck`, `vitest run`, `prettier --check`, and `next build`                                 |
-| `npm run eval`                                   | Run `25`-case evaluation harness (`rules_only` without API key)                                     |
-| `npm run eval:full`                              | Run `25`-case evaluation harness loading `.env.local` (supports `--report`, `--only`, `--delay-ms`) |
-| `npm run eval:reconcile` / `eval:reconcile:full` | Run `10`-fixture reply reconciliation benchmark                                                     |
-| `npm run e2e`                                    | Run Playwright + `@axe-core/playwright` E2E suite (`RUN_LIVE_E2E=1` for unmocked live flow)         |
-| `npm run boundaries`                             | Verify ownership boundaries in `ownership.json`                                                     |
+Open **http://localhost:3000** in your browser. Click the **3D folder** for the interactive example brief, or paste any client message (for example, `"Build a modern website quickly"`) and click **Analyze request**.
+
+### 3. Optional Environment Variables (`.env.local`)
+
+| Variable                                              | Default               | Purpose                                                                                              |
+| ----------------------------------------------------- | --------------------- | ---------------------------------------------------------------------------------------------------- |
+| `GROQ_API_KEY`                                        | _(unset)_             | Enables `full` LLM extraction & Divergence Probe (omit to run cleanly in `rules_only` mode)          |
+| `GROQ_MODEL`                                          | `openai/gpt-oss-120b` | Override Groq model (e.g. `openai/gpt-oss-20b` for higher free-tier RPM/RPD limits)                  |
+| `NVIDIA_API_KEY`                                      | _(unset)_             | Automatic failover if Groq errors/`429`s (or set `LLM_PROVIDER=nvidia` to use NVIDIA as primary)     |
+| `NVIDIA_MODEL`                                        | `qwen/qwen4-35b-a3b`  | NVIDIA NIM model (`enable_thinking: false` configured automatically)                                 |
+| `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN` | _(unset)_             | Optional shared rate limiting across serverless instances (falls back to in-memory `Map` when unset) |
+
+### 4. Verify & Run Benchmarks Yourself
+
+```bash
+npm run check                  # Typecheck + 38 Vitest files (214 tests) + Prettier check + Next.js build
+npm run boundaries             # Enforce ownership boundaries from ownership.json
+npm run eval                   # 25-case benchmark in deterministic rules_only mode (no key needed)
+npm run eval:full -- --report  # 25-case full LLM benchmark using .env.local (metrics + confusion matrix)
+npm run eval:reconcile         # 10-fixture client-reply benchmark (use eval:reconcile:full with .env.local)
+npx playwright install chromium && npm run e2e   # Run mocked + strict WCAG 2.1 AA Axe E2E tests
+```
 
 ---
 
@@ -143,39 +173,51 @@ Open http://localhost:3000 in your browser.
 .
 ├── src/
 │   ├── app/              # Next.js App Router pages, favicon/icon, and stateless API routes (/api/analyze, /api/reconcile)
-│   ├── components/       # Three-tab workspace UI (HighlightedRequest, LedgerPane, BriefEditorPane, ClientQuestionsPane, ReplyReconcilePane)
-│   ├── contracts/        # Shared Zod schemas, types, and sample fixture
+│   ├── components/       # Glacier Mint tabbed workspace UI + interactive 3D hero folder preview
+│   ├── contracts/        # Shared Zod schemas, types, and sample fixture (src/contracts/index.ts)
 │   ├── lib/
-│   │   ├── client/       # API client, TipTap provenance, draft storage, highlights, ledger state
-│   │   └── privacy/      # Browser-side PII masking/unmasking and offset round-tripping
+│   │   ├── client/       # PII-safe API client, TipTap provenance, draft storage, highlights, ledger state
+│   │   └── privacy/      # Browser-side PII masking/unmasking (maskPII, REPLY_ namespacing) & offset round-tripping
 │   ├── server/
-│   │   ├── llm/          # Groq + NVIDIA NIM structured-output clients, fallback wrapper, prompts, extractors, Probe
-│   │   ├── pipeline/     # Segmenter, vague/entity rules, classifier, Verifier, labeler, reconcile, rate-limit
-│   │   └── questions/    # Priority question compiler
-│   └── shared/           # Template brief composer, state transitions, schema/lexicon loaders
-├── data/                 # 7 decision schemas, 82-term v4 lexicon, 52 anonymized requests, annotations, 25 gold & 10 reply cases
+│   │   ├── llm/          # Groq + NVIDIA NIM structured clients, FallbackLLMClient, delimited prompts, extractors, Probe
+│   │   ├── pipeline/     # Vague/entity rules, classifier, Verifier, labeler, reconcile, rate-limit, corpus stress
+│   │   └── questions/    # Priority question compiler (criticality * spread * (1 + blocking))
+│   └── shared/           # Template brief composer, ledger state transitions, schema/lexicon loaders
+├── data/                 # 7 v1 schemas, 82-term v4 lexicon, 52 corpus requests, 30 paired annotations, 25 gold & 10 reply cases
 ├── eval/                 # Evaluation metrics (unsupported Confirmed, recall, κ, --report) and analyze/reconcile runners
-├── e2e/                  # Playwright + @axe-core/playwright mocked and live E2E specs
-├── docs/                 # Product architecture, pipeline, contracts, decisions, and plan PDF
-│   └── dev/              # Team workflow, handoffs, progress logs, research, reports, and test-notes/
-├── scripts/              # Repo boundary, sync, and progress board utilities
+├── e2e/                  # Playwright + @axe-core/playwright mocked and live full-stack E2E specs
+├── docs/                 # Final Plan PDF, architecture, pipeline, contracts, decisions & evaluation docs
+│   └── dev/
+│       ├── team/         # Team AKATSUKI ownership matrix & individual member CONTRIBUTION sheets
+│       ├── test-notes/   # Master QA scorecard, raw JSON eval reports, DevTools/Axe & n=9 live user feedback
+│       ├── research/     # Corpus notes, P2.2 annotation agreement (κ = 0.6180), P2.4 interviews & surveys
+│       ├── user-testing/ # P4.1 think-aloud session protocol and scaffolds
+│       ├── demo/         # 3-minute live demo script
+│       └── report/       # Round evaluation summary
+├── scripts/              # Ownership boundary guard, progress board generator & git hook setup
 ├── CONTRIBUTING.md       # Contribution guidelines
 ├── CODE_OF_CONDUCT.md    # Contributor Covenant v2.1
-├── SECURITY.md           # Privacy model & vulnerability reporting policy
+├── SECURITY.md           # Stateless privacy model & vulnerability reporting policy
 └── LICENSE               # MIT License
 ```
 
 ---
 
-## Contributing, Security & License
+## Team AKATSUKI
 
-- **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
-- **Security & Privacy:** See [SECURITY.md](./SECURITY.md) for browser PII masking guarantees and vulnerability reporting.
-- **Team & Build Archive:** Internal engineering workflows, task lists, handoffs, research notes, and test notes are archived under [docs/dev/](./docs/dev/README.md).
-- **License:** Released under the [MIT License](./LICENSE).
+Built by **Team AKATSUKI** (Shree Devi Institute of Technology, Mangaluru — CodeEncoders):
+
+| Member          | Role                                               | Key Modules & Deliverables                                                                                                                   | Contribution Sheet                                                       |
+| --------------- | -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+| **Janardhan S** | Team Leader · Backend, Verifier, Privacy & Release | Zod contracts, Grounding Verifier, labeler/reconcile, browser PII masking, rate limiter, eval harness, multi-provider fallback & integration | [janardhan/CONTRIBUTIONS.md](./docs/dev/team/janardhan/CONTRIBUTIONS.md) |
+| **Sameer S**    | AI Pipeline Lead                                   | Structured Groq client, delimited prompts, quote-anchored extractors, Divergence Probe, Question Compiler                                    | [sameer/CONTRIBUTIONS.md](./docs/dev/team/sameer/CONTRIBUTIONS.md)       |
+| **Nikhil Sk**   | Frontend & UX Lead                                 | Glacier Mint 3-tab UI, interactive 3D folder hero, TipTap brief editor, highlight sync, Playwright E2E                                       | [nikhil/CONTRIBUTIONS.md](./docs/dev/team/nikhil/CONTRIBUTIONS.md)       |
+| **Teja L A**    | Research & Product Lead                            | `7` `v1` schemas, `52`-request corpus, `v4` `82`-term lexicon, `25` gold + `10` reply cases, P2.2/P2.4 research, demo/reports                | [teja/CONTRIBUTIONS.md](./docs/dev/team/teja/CONTRIBUTIONS.md)           |
+
+See [CONTRIBUTING.md](./CONTRIBUTING.md), [CODE_OF_CONDUCT.md](./CODE_OF_CONDUCT.md), [SECURITY.md](./SECURITY.md), and the [MIT License](./LICENSE).
 
 ### AI & Runtime Disclosure
 
-- **Runtime model:** Groq-hosted LLM (`openai/gpt-oss-120b` default, configurable via `GROQ_MODEL`) with optional NVIDIA NIM fallback (`qwen/qwen4-35b-a3b`) behind strict `json_schema` output validation and deterministic code verification.
-- **Libraries:** Next.js, React, TypeScript, Tailwind CSS, TipTap (ProseMirror), Zod, `chrono-node`, `groq-sdk`, Vitest, Playwright, and `@axe-core/playwright` (see [package.json](./package.json)).
-- **Development assistance:** Built by Team AKATSUKI (`Janardhan S`, `Sameer S`, `Nikhil Sk`, `Teja L A`) with AI coding assistance (Google Antigravity; initial plan formatting and scaffold generation assisted by Claude).
+- **Runtime model:** Groq-hosted LLM (`openai/gpt-oss-120b` default, `reasoning_effort: "low"`, strict `json_schema`) with automatic NVIDIA NIM fallback (`qwen/qwen4-35b-a3b`, `enable_thinking: false`) behind deterministic quote verification.
+- **Libraries:** Next.js, React, TypeScript, Tailwind CSS, TipTap, Zod, `chrono-node`, `groq-sdk`, Vitest, Playwright, and `@axe-core/playwright` (see [package.json](./package.json)).
+- **Development assistance:** Built with AI coding assistance (Google Antigravity; initial plan formatting and scaffold generation assisted by Claude).

@@ -162,3 +162,10 @@ Entry template:
 - Commits: `c84548b`, `7a2ffcb`, `985a947`, `9e42998`, `a621491`, `ae071f7`
 - Next: Merge `integration/round3-phase3` PR into `main` and update Vercel `GROQ_API_KEY` (`GROQ_API_KEY_2`) / `NVIDIA_API_KEY`.
 - Blocked on: None
+
+## 2026-12-19 22:50 | integration/round3-phase3
+
+- Done: Organized public repository and judge-ready documentation: upgraded root `README.md` with Judge & Reviewer Quick Map (direct links to PDF, architecture/contracts, benchmarks, research, live feedback, and team sheets), clone-and-run Quick Start (`.env.example` with Upstash Redis variables), and Roadmap (`v0.2`/`v0.3`); restored the 19-page portrait `docs/Updated plan PDF for BriefReady.pdf` (user-refined to final 22-page PDF); created `docs/dev/team/README.md` and per-member `CONTRIBUTIONS.md` sheets for `janardhan`, `sameer`, `nikhil`, and `teja`; synchronized `docs/ARCHITECTURE.md`, `docs/SYSTEM_DESIGN.md`, `docs/FEATURES.md`, `docs/EVALUATION.md`, `docs/dev/README.md`, and `docs/dev/HANDOFF.md`; archived benchmarks, Chrome DevTools/Axe logs, and `n = 9` Google Form feedback under `docs/dev/test-notes/`. Verified markdown links, `npm run boundaries`, `npm run check`, `npm run eval`, and `npm run e2e`.
+- Commits: pending final docs commit on `integration/round3-phase3`
+- Next: Merge `integration/round3-phase3` PR into `main` and set `GROQ_API_KEY` / `NVIDIA_API_KEY` on Vercel.
+- Blocked on: None

@@ -34,10 +34,10 @@ Round 3 Phases 1–2 are merged on `main` (`af1c7c7`, `e150dbd`), and Round 3 Ph
 
 ## Requests (what I need from someone else)
 
-| Date       | For    | Request                                                                                                                                                                                                       | Status |
-| ---------- | ------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------ |
-| 2026-12-19 | sameer | Evaluate switching `DEFAULT_GROQ_MODEL` in `src/server/llm/client.ts` (or Vercel `GROQ_MODEL` env) from `openai/gpt-oss-120b` (`10 RPD` cap on project org) to `openai/gpt-oss-20b` (`100 RPD` / `8k TPM`).   | Open   |
-| 2026-12-19 | nikhil | Add `favicon.ico` to eliminate the live `404`, wire `data/eval/replies/` into `e2e/brief-flow.spec.ts`, and confirm whether Scope Baseline diff / Print PDF / `#q=` Tap-to-Answer UI remain in Round 3 scope. | Open   |
+| Date       | For    | Request                                                                                                                                                                      | Status   |
+| ---------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| 2026-12-19 | sameer | Evaluate switching `DEFAULT_GROQ_MODEL` (`openai/gpt-oss-120b` vs `20b`) — mitigated on branch via `NvidiaLLMClient` fallback (`FallbackLLMClient`).                         | Resolved |
+| 2026-12-19 | nikhil | Add `favicon.ico`, WCAG `Use A`/`Use B` labels, and form `id`/`name` — completed on `integration/round3-phase3`; Scope Baseline / Print PDF / `#q=` moved to `v0.2` roadmap. | Resolved |
 
 ## Replies to requests addressed to me
 
@@ -45,5 +45,5 @@ Round 3 Phases 1–2 are merged on `main` (`af1c7c7`, `e150dbd`), and Round 3 Ph
 
 ## Known issues
 
-- Live Vercel deployment (`https://brief-ready-akatsuki.vercel.app/`) currently falls back to `mode: "rules_only"` on `/api/analyze` until Vercel `GROQ_API_KEY` is updated to `GROQ_API_KEY_2` (and optional `NVIDIA_API_KEY` fallback is set) + `integration/round3-phase3` is merged.
-- Round 3 Scope Baseline diff, Print/PDF export, and `#q=` Tap-to-Answer UI remain unimplemented (`nikhil` shipped the Glacier Mint redesign instead), and manual TipTap edits are not yet persisted in `localStorage`.
+- Live Vercel deployment (`https://brief-ready-akatsuki.vercel.app/`) needs PR merge (`integration/round3-phase3` -> `main`) plus updated `GROQ_API_KEY` / optional `NVIDIA_API_KEY` in Vercel project settings.
+- Queued `v0.2` / `v0.3` roadmap items (not shipped in `v0.1.0`): `@media print` / PDF brief export, `v1` Scope Baseline diff, `#q=` Tap-to-Answer mobile link, and persistent TipTap manual prose edits.

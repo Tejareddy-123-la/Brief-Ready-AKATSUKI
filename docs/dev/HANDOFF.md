@@ -1,38 +1,30 @@
 # HANDOFF (lead-owned team state)
 
-Per-member detail: `docs/dev/handoff/<name>.md`. History: `docs/dev/progress/<name>.md`, board: `docs/dev/PROGRESS.md`.
+Per-member detail: `docs/dev/handoff/<name>.md`. History: `docs/dev/progress/<name>.md`, contributions: `docs/dev/team/<name>/CONTRIBUTIONS.md`, board: `docs/dev/PROGRESS.md`.
 
 ## Current phase
 
-Round 3 code and datasets on `main` (`1d06ec8`) are integrated (`janardhan` Phases 1–2, `sameer` Round 3 Phases 1–3, `teja` Round 3 Phases 1–3, and `nikhil` Glacier Mint redesign `#47`–`#48`). Round 3 Phase 3 integration verification (`integration/round3-phase3`) ran `boundaries`, `check`, `e2e`, `eval` (`rules_only`, `25` cases), `eval:full` (`25` cases via `GROQ_MODEL=openai/gpt-oss-20b`), and live Vercel smoke testing on `https://brief-ready-akatsuki.vercel.app/`.
+Round 3 Phase 3 integration (`integration/round3-phase3`) is complete, verified end-to-end across automated, benchmark, browser/accessibility, and live user feedback gates, and ready for final PR merge into `main`.
 
-Remaining before release sign-off:
+### Remaining release checklist (external dashboard only)
 
-- Live Vercel environment (`https://brief-ready-akatsuki.vercel.app/`) currently returns `mode: "rules_only"` on `/api/analyze` (the default `openai/gpt-oss-120b` model on the project Groq key hit a `10 RPD` limit; switching `GROQ_MODEL=openai/gpt-oss-20b` restores `full` mode with `100 RPD` / `8,000 TPM`).
-- `nikhil` shipped the Glacier Mint redesign (`#47`–`#48`) rather than Scope Baseline diff, Print/PDF export, or `#q=` Tap-to-Answer UI, and `GET /favicon.ico` returns `404` on Vercel.
-- `teja` `P4.1` usability sessions (`5` participants) and `R26`–`R30` survey rows remain `[AWAITING INPUT]`.
+- Merge open PR (`integration/round3-phase3` -> `main`) on GitHub (`no squash`, merge commit).
+- In Vercel project settings (`https://brief-ready-akatsuki.vercel.app/`), set an active `GROQ_API_KEY` (replacing the initial `10 RPD`-exhausted key) and optional `NVIDIA_API_KEY` so live production runs in `full` mode with automatic NVIDIA NIM failover.
 
-## What works today
+## What works today (verified on `integration/round3-phase3`)
 
-- Live app at `https://brief-ready-akatsuki.vercel.app/` serves the Glacier Mint three-tab workspace (`Review`, `Client questions`, `Client reply`), client-side PII masking before `/api/analyze` and `/api/reconcile`, Builder decision edit/revert in the TipTap brief, Friendly/Formal question switching and clipboard copy, and clean mobile stacking (`375x812`).
-- `POST /api/analyze` and `POST /api/reconcile` run per-IP rate limiting (`20 req/min` with optional Upstash Redis REST backing and silent in-memory fallback), `32 KiB` body cap, `Promise.allSettled` LLM execution, exact-span grounding verification, and `rules_only` fallback.
-- Automated suites pass on `integration/round3-phase3`:
+- **Core product (`v0.1.0`):** Glacier Mint three-tab workspace (`Review`, `Client questions`, `Client reply`), interactive 3D folder example brief preview, browser PII masking (`maskPII` with `REPLY_` namespacing and draft restoration), filterable Decision Ledger (`Use A`/`Use B` WCAG 2.5.3 compliant labels, `Builder decision` edit/revert), TipTap brief editor, Friendly/Formal question switching + clipboard copy, `POST /api/analyze` & `POST /api/reconcile` (`Promise.allSettled`, Upstash Redis REST / in-memory `20 req/min` rate limiter, `32 KiB` body cap), multi-provider `Groq → NVIDIA NIM` automatic fallback, `rules_only` offline fallback, and `/favicon.ico` + `/icon.svg`.
+- **Verified gates:**
   - `npm run boundaries`: pass
-  - `npm run check`: `tsc --noEmit`, `vitest run` (`37` files / `206` tests), `prettier --check`, `next build`
-  - `npm run e2e`: `2/2` Playwright tests pass
-  - `npm run eval` (`rules_only`, `25` cases): `0` crashes, `unsupportedConfirmedRate: 0`, `missingRecall: 1`, `kappa: 0`
-  - `npm run eval:full` (`25` cases, `GROQ_MODEL=openai/gpt-oss-20b`, `--delay-ms 15000`): `0` crashes, `unsupportedConfirmedRate: 0`, `missingRecall: 0.6918`, `kappa: 0.2993`, `durationMs: 821806` (default `openai/gpt-oss-120b` failed on cases `007`–`025` with `429` due to a `10 RPD` org limit).
-- Datasets on `main`: `7` tap-ready `v1` schemas, `82`-term `v4` vague lexicon, `52` corpus requests, `30` `teja`/`janardhan` paired annotations (`κ = 0.6180`), `13` P2.4 interviews, `25` P2.4 survey responses, `25` gold eval cases (`001..025`), and `10` reply reconciliation fixtures (`001..010`).
+  - `npm run check`: `tsc --noEmit`, `vitest run` (`38` files / `214` tests incl. `52`-corpus stress test), `prettier --check`, `next build`
+  - `npm run e2e`: `2/2` strict Playwright + `@axe-core/playwright` (`0` critical/serious WCAG 2.1 AA violations); `RUN_LIVE_E2E=1` passed in `49.0s` on `openai/gpt-oss-120b`
+  - `npm run eval` (`rules_only`, `25` cases): `0` crashes, `0%` unsupported `Confirmed`, `missingRecall: 1`
+  - `npm run eval:full -- --report` (`25` cases, `GROQ_API_KEY_2`, `openai/gpt-oss-120b`): `0` crashes, `0%` unsupported `Confirmed`, `87.67%` missing recall, `κ = 0.3986`, `p50: 14.0s`, `p95: 21.4s`
+  - `npm run eval:reconcile:full` (`10` reply fixtures, post-Option C `gpt-oss-20b`): `0` crashes, `0` hallucinations, `53.85%` promotion recall (`87.5%` precision), `50%` conflict recall (`80%` precision)
+  - Chrome DevTools production audit (`npm run start`): cold `LCP 345 ms`, `CLS 0.00`, Lighthouse `100` Accessibility / `100` SEO
+  - Primary & live research: `52` corpus requests, `30` paired annotations (`κ = 0.6180`), `13` P2.4 interviews, `25` P2.4 surveys, `n = 9` live Google Form responses (`77.8%` send "As is", `100%` usable, `100%` saves time)
 
-## Stub owners
+## Stub owners & queued roadmap (`v0.2` / `v0.3`)
 
-- janardhan: none
-- sameer: none
-- nikhil: none
-- teja: `P4.1` live usability sessions (`5` rows), `R26`–`R30` survey responses
-
-## Open team notes
-
-- `sameer`: Review `DEFAULT_GROQ_MODEL` in `src/server/llm/client.ts` (`openai/gpt-oss-120b` is capped at `10 RPD` on the project Groq key vs `100 RPD` on `openai/gpt-oss-20b`), and refresh `docs/dev/handoff/sameer.md`.
-- `nikhil`: Add `favicon.ico` (fixes live `404`), implement Round 3 Scope Baseline diff / Print PDF / `#q=` Tap-to-Answer UI if still in scope, and wire `data/eval/replies/` fixtures into `e2e/brief-flow.spec.ts`.
-- `teja`: Update `docs/dev/report/README.md` with the verified `25`-case `eval:full` numbers once reviewed.
+- Formal `P4.1` 5-session facilitator lab logs (`docs/dev/user-testing/sessions/session-P1..P5.md`) remain `[AWAITING INPUT]`.
+- Queued roadmap features (`v0.2` / `v0.3`, not in `v0.1.0`): `@media print` / PDF brief export, `v1` Scope Baseline diff, `#q=` Tap-to-Answer mobile link, persistent TipTap edits, and semantic probe alignment to close `κ`.
