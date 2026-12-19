@@ -1,22 +1,32 @@
 # Features (plan section 9)
 
-## MVP
-| ID | Feature | Phase | Owner |
-|---|---|---|---|
-| F1 | Paste request, show original beside results, span highlighting | 1 | nikhil |
-| F2 | Extract deliverables, features, constraints, dates, responsibilities | 1 | sameer, janardhan, teja |
-| F3 | Confirmed / Unclear / Missing with cited phrases | 1 | janardhan |
-| F4 | Vague terms and unsettled decisions | 1 | janardhan, sameer, teja |
-| F5 | Editable brief and checklist, "To be confirmed" | 2 | nikhil, janardhan |
-| F6 | 5-7 prioritised questions, two tones, one-click copy | 2 | sameer, nikhil |
-| F7 | Inline edit; copy as Markdown, plain text, message | 2 | nikhil |
+## Shipped Core MVP (`v0.1.0`)
 
-## Committed improvements (judged Rounds 2 and 3)
-| # | Improvement | Proof | Owner |
-|---|---|---|---|
-| I1 | Divergence Probe with visible spread | agreement of Probe-Unclear with human-Unclear | sameer |
-| I2 | Grounding Verifier, rejected log, eval harness | 0% unsupported Confirmed, Missing recall >= 85% | janardhan |
-| I3 | Client-reply reconciliation | reply quotes promote items, conflicts flagged | all (Phase 3) |
+| ID  | Feature                                                                                                                   | Status  | Primary Owners          |
+| --- | ------------------------------------------------------------------------------------------------------------------------- | ------- | ----------------------- |
+| F1  | Paste request (`4000`-char cap), interactive 3D folder example preview, side-by-side original text + span highlighting    | Shipped | nikhil                  |
+| F2  | Extract deliverables, features, constraints, dates, responsibilities across `7` `v1` Decision Schemas                     | Shipped | sameer, janardhan, teja |
+| F3  | Deterministic `Confirmed` / `Unclear` / `Missing` labels with cited exact spans and rejected-claims audit log             | Shipped | janardhan               |
+| F4  | Flag vague terms (`82`-term `v4` lexicon, EN/Hinglish/FR/ES cues) and unsettled decisions                                 | Shipped | janardhan, sameer, teja |
+| F5  | Template-composed editable TipTap brief & auto-generated checklist (`"To be confirmed"` placeholders)                     | Shipped | nikhil, janardhan       |
+| F6  | Priority Question Compiler (top `5–7`, `Must ask` badges, `Friendly`/`Formal` tones, `<= 6`-word options, one-click copy) | Shipped | sameer, nikhil, teja    |
+| F7  | Inline `Builder decision` edits with one-click revert; Markdown, plain-text, and question-message export                  | Shipped | nikhil, janardhan       |
 
-## Stretch, only after MVP and I1-I3
-Fuller offline rules-only mode, Hindi/Kannada-English mix, PDF export.
+## The Three Committed Improvements (Judged in Rounds 2 & 3)
+
+| #   | Improvement                                         | Measured Proof                                                                                                                                                                                                                                                    | Owners                          |
+| --- | --------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------- |
+| I1  | **Divergence Probe with visible spread**            | Reader A (strictest) vs Reader B (broadest) readings + spread `%` shown in Ledger and wired into question choices                                                                                                                                                 | sameer                          |
+| I2  | **Grounding Verifier, rejected log & eval harness** | `0%` unsupported `Confirmed`, `87.67%` missing-slot recall, `0` crashes (`25`-case `120b`); `52/52` corpus stress clean                                                                                                                                           | janardhan, teja                 |
+| I3  | **Client-reply reconciliation**                     | Reply quotes promote items (`From reply`) & surface contradictions without overwriting `Builder decision`; Option C `valueMatchesAgreedProbe` lifted promotion recall `7×` (`7.69% → 53.85%`) and conflict recall `2×` (`25% → 50%`, `0` hallucinations on `20b`) | janardhan, sameer, nikhil, teja |
+
+## Additional Round 3 Shipped Enhancements
+
+- **Glacier Mint 3-Tab Workspace:** `Review | Client questions | Client reply` navigation with filterable ledger accordion, dismiss/restore questions, and responsive mobile layout (`375x812`).
+- **Multi-Provider Resilience & Distributed Rate Limiting:** Automatic `Groq → NVIDIA NIM` fallback (`FallbackLLMClient`), `Upstash Redis REST` rate-limit support (`20 req/min` with in-memory fallback), and deterministic `rules_only` offline mode.
+- **Accessibility & QA Verification:** WCAG 2.0/2.1 AA verified via `@axe-core/playwright` (`0` critical/serious violations), Lighthouse `100` Accessibility & `100` SEO, `/favicon.ico` + `/icon.svg`.
+
+## Queued Product Roadmap (`v0.2` / `v0.3` — Not Shipped in `v0.1.0`)
+
+- **Near-Term (`v0.2`):** Direct `@media print` / PDF brief export (requested in live `n = 9` Google Form feedback), `v1` Scope Baseline lock & Change-Order diff, stateless `#q=` Tap-to-Answer mobile client link, and persistent TipTap manual prose edits + bidirectional ledger sync.
+- **Medium-Term (`v0.3`):** Semantic probe alignment to raise tool `κ` from `0.3986` toward human `0.6180`, expanded regional-script classifiers, and live-mode CI regression tracking.
