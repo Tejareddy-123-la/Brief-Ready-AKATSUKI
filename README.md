@@ -26,24 +26,42 @@ BriefReady prevents silent assumptions through three core mechanisms:
 
 ## Key Features
 
-- **Three-Pane Interactive Workspace**
+- **Glacier Mint Tabbed Workspace (`Review` · `Client questions` · `Client reply`)**
+  - **Interactive 3D Folder Preview:** Homepage preview opens an interactive example brief before pasting a request.
   - **Original Request:** Live green (`Confirmed`) and amber (`Unclear` / vague) span highlighting synchronized on hover and keyboard focus.
-  - **Decision Ledger:** Slot-by-slot status (`Confirmed`, `Unclear`, `Missing`, `Builder decision`), exact cited quotes, Reader A/B readings with spread %, inline **Builder decision** edits with one-click revert, and collapsible rejected-claims audit log.
+  - **Decision Ledger:** Slot-by-slot status (`✓ Confirmed`, `? Unclear`, `! Missing`, `✎ Builder decision`), exact cited quotes, Reader A/B readings with spread %, inline **Builder decision** edits with one-click revert, status filtering, and collapsible rejected-claims audit log.
   - **Draft Brief (TipTap):** Editable ProseMirror brief with per-slot provenance marks, template-enforced `"To be confirmed"` placeholders for unsettled fields, automatic delivery checklist, and Markdown / plain-text export.
-- **Prioritized Client Questions** — Scores open slots by `criticality × spread × (1 + blocking)`, merges related slots via `mergeGroup`, caps at the top `5–7` questions (`Must ask` / `Nice to ask`), toggles `Friendly` vs. `Formal` tone, and copies ready-to-send messages.
-- **Client-Reply Reconciliation** — Paste a client's follow-up reply to verify new answers (`Confirmed (by client reply)` with reply quote provenance) and surface contradictions without silently overwriting `Confirmed` or `Builder decision` items.
-- **Privacy-First & Stateless**
-  - Emails, URLs, phone numbers, and heuristic greeting/sign-off names are masked in the browser before leaving the client and restored locally on return (`src/lib/privacy/mask.ts`).
+- **Prioritized Client Questions** — Scores open slots by `criticality × spread × (1 + blocking)`, merges related slots via `mergeGroup`, caps at the top `5–7` questions (`Must ask` / `Optional`), toggles `Friendly` vs. `Formal` tone, supports dismiss/restore, and copies ready-to-send messages.
+- **Client-Reply Reconciliation** — Paste a client's follow-up reply to verify new answers (`From reply · Confirmed` with reply quote provenance) and surface contradictions as explicit Conflicts without silently overwriting `Confirmed` or `Builder decision` items.
+- **Multi-Provider Resilience, Privacy & Accessibility**
+  - Emails, URLs (`http`/`https`/`wa.me/`), phone numbers, and heuristic greeting/sign-off names are masked in the browser (`[NAME_1]`, `[EMAIL_1]`, `[REPLY_EMAIL_1]`, etc.) before leaving the client and restored locally (`src/lib/privacy/mask.ts`).
   - Zero server-side storage or logging of request/reply text; optional opt-in `localStorage` draft persistence stays on the user's device.
-  - Route-namespaced per-IP rate limiting (`20 req/min`, optional Upstash Redis REST with in-memory fallback), payload byte caps, strict Zod validation, and automatic `rules_only` fallback when offline or unconfigured.
+  - Multi-provider LLM client (`Groq` primary with automatic `NVIDIA NIM` fallback on `429`/outage when `NVIDIA_API_KEY` is configured), route-namespaced per-IP rate limiting (`20 req/min`, optional Upstash Redis REST with in-memory fallback), `32 KiB` body cap, strict Zod validation, automatic `rules_only` fallback, and WCAG 2.0/2.1 AA compliance (`0` serious/critical Axe violations).
 
 ---
 
 ## Architecture
 
-[![Architecture diagram of tejareddy-123-la/brief-ready-akatsuki](https://gitdiagram.com/tejareddy-123-la/brief-ready-akatsuki/diagram.png)](https://gitdiagram.com/tejareddy-123-la/brief-ready-akatsuki?utm_source=readme&utm_medium=picture)
+```text
+Browser (Next.js Client)
+  ├─ maskPII() ──► [NAME_1], [EMAIL_1], [PHONE_1], [REPLY_EMAIL_1] (stays in browser)
+  └─ POST /api/analyze | POST /api/reconcile
+         │
+         ▼
+Stateless Next.js API Routes (per-IP 20/min rate limit, 32 KiB cap, Zod input validation)
+  ├─ Deterministic NLP: classifyProject(), findVagueTerms() (v4 82-term lexicon)
+  ├─ LLM Stages (Promise.allSettled):
+  │    ├─ extractClaims() / extractReplyClaims()  ──┐  Groq (openai/gpt-oss-120b)
+  │    └─ runProbe() (Reader A vs. Reader B)       ──┼─► + optional NVIDIA NIM fallback
+  ├─ Grounding & Labelling: verifyQuote() (UTF-16 spans), labelSlots(), reconcile()
+  └─ Compile Questions: compileQuestions() (top 5–7 prioritized, friendly/formal)
+         │
+         ▼
+Browser Unmask + Render
+  └─ unmaskResponse() / unmaskReconcileResponse() ─► Ledger + TipTap Brief + Questions
+```
 
-**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · TipTap · Zod · `chrono-node` · Groq SDK (`openai/gpt-oss-120b` structured JSON output) · Vitest · Playwright
+**Stack:** Next.js 16 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · TipTap · Zod · `chrono-node` · Groq SDK (`openai/gpt-oss-120b`) + NVIDIA NIM fallback (`qwen/qwen4-35b-a3b`) · Vitest · Playwright · `@axe-core/playwright`
 
 For detailed technical specifications, see:
 
@@ -52,30 +70,35 @@ For detailed technical specifications, see:
 - [Analysis Pipeline & Labelling Flowchart](./docs/PIPELINE.md)
 - [Data Flow & State Transitions](./docs/DATA_FLOW.md)
 - [Shared Contracts](./docs/CONTRACTS.md) · [Design Decisions](./docs/DECISIONS.md)
+- [Full Test Notes & Benchmark Logs](./docs/dev/test-notes/README.md)
 
 ---
 
-## Measured Evaluation
+## Measured Evaluation & QA Report
 
-Measured on the repository's `25`-case gold benchmark (`data/eval/gold/`, spanning `7` project types plus edge cases for empty-ish, very long, French, Spanish, Hinglish, Devanagari Hindi+English, prompt-injection, and complete requests), `10` reply reconciliation fixtures (`data/eval/replies/`), and `30`-request human annotation study:
+Measured across our `25`-case gold benchmark (`data/eval/gold/`), `10` reply reconciliation fixtures (`data/eval/replies/`), `52`-request corpus stress suite (`data/corpus/`), `30`-request human annotation study, Playwright + `@axe-core/playwright`, and production Chrome DevTools audits:
 
-| Benchmark                                          | Result                                                   | Scope                                                                                                                 |
-| -------------------------------------------------- | -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
-| **Unsupported Confirmed rate (full LLM, Round 2)** | **`0%` (`0` unsupported)**                               | `npm run eval:full` (`20` gold cases, `0` crashes, `openai/gpt-oss-120b`; `25`-case Round 3 run pending)              |
-| **Missing-slot recall (full LLM, Round 2)**        | **`86.4%` (`0.864`)**                                    | `npm run eval:full` (`20` gold cases, target `>= 85%`)                                                                |
-| **Tool vs. gold Cohen's κ (full LLM, Round 2)**    | **`0.3279`**                                             | `npm run eval:full` (`20` gold cases)                                                                                 |
-| **Unsupported Confirmed rate (`rules_only` CI)**   | **`0%` (`0` unsupported)**                               | `npm run eval` (`25` gold cases, `0` crashes)                                                                         |
-| **Human–human annotation agreement**               | **`74.69%` (`298/399`), `κ = 0.6180`**                   | `30` corpus requests independently labeled across `7` schemas                                                         |
-| **Primary interviews (P2.4)**                      | **`13/13` positive on `5–7` MC**                         | `5` solo freelancers, `4` agencies, `4` student teams ([summary](./docs/dev/research/p2.4-summary.md))                |
-| **Practitioner survey (P2.4)**                     | **`50%–100%` vague (`80%` median)**                      | `25` responses (`22` numeric + `3/3` "always"; `25/30+` target, [CSV](./docs/dev/research/p2.4-survey-responses.csv)) |
-| **Automated test suite**                           | **`37` Vitest files (`205` tests) + `2` Playwright E2E** | `npm run check` & `e2e/brief-flow.spec.ts`                                                                            |
+| Benchmark / Gate                                 | Measured Result                                                            | Scope & Notes                                                                                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| **Unsupported Confirmed rate (full LLM)**        | **`0%` (`0` unsupported)**                                                 | `npm run eval:full` (`25` gold cases, `0` crashes on `openai/gpt-oss-120b`)                                                         |
+| **Missing-slot recall (full LLM)**               | **`87.67%` (`0.8767`)**                                                    | `25` gold cases (`openai/gpt-oss-120b`, exceeds `>= 85%` target; `p50: 14.0s`)                                                      |
+| **Tool vs. gold Cohen's κ (full LLM)**           | **`0.3986`**                                                               | `25` gold cases (`openai/gpt-oss-120b`, up from Round 2 `0.3279`; `104/129` confirmed slots conservatively fell back to `unclear`)  |
+| **Reply reconciliation (`eval:reconcile:full`)** | **`53.85%` promotion recall · `50%` conflict recall · `0` hallucinations** | `10` reply fixtures (`001..010`, post-Option C `gpt-oss-20b`; up from `7.69%` promotion & `25%` conflict pre-fix)                   |
+| **52-request corpus stress suite**               | **`52/52` pass (`0` crashes, `0` unsupported Confirmed)**                  | [corpus-smoke.test.ts](./src/server/pipeline/corpus-smoke.test.ts) (`~1.0–2.1s`)                                                    |
+| **Automated test & build suite**                 | **`38` Vitest files (`214` tests) + `2` Playwright + Axe + `next build`**  | `npm run check`, `npm run boundaries`, `npm run e2e` (`0` critical/serious WCAG 2.1 AA issues)                                      |
+| **Live full-stack E2E (`RUN_LIVE_E2E=1`)**       | **Pass (`49.0s` on `120b`)**                                               | Section 8 worked example + PII/injection + reply conflict + `400`/`413` ([live-smoke.spec.ts](./e2e/live-smoke.spec.ts))            |
+| **Production performance & Lighthouse**          | **`LCP 345ms`, `CLS 0.00` · A11y `100` · SEO `100`**                       | Chrome DevTools trace + Lighthouse on `npm run start` (`/favicon.ico` `404` fixed post-audit)                                       |
+| **Human–human annotation agreement**             | **`74.69%` (`298/399`), `κ = 0.6180`**                                     | `30` corpus requests independently labeled across `7` schemas                                                                       |
+| **Primary research (P2.4)**                      | **`13/13` positive interviews · `25` survey (`80%` median vague)**         | [p2.4-summary.md](./docs/dev/research/p2.4-summary.md) & [p2.4-survey-responses.csv](./docs/dev/research/p2.4-survey-responses.csv) |
+
+See [docs/dev/test-notes/README.md](./docs/dev/test-notes/README.md) for the full confusion matrix, per-case breakdown, and Chrome DevTools audit logs.
 
 ### Current Scope & Limitations
 
-- **Export & editor sync:** The Draft Brief exports as **Markdown** and **plain text** only (no PDF/DOCX export yet). Typing manual free-form edits inside the TipTap editor pauses automatic updates from the Decision Ledger until `Reset from ledger` is clicked, and those custom TipTap prose edits (along with unresolved reply conflict banners) are not persisted across reloads by the opt-in `localStorage` draft toggle.
-- **Language coverage:** Request classification (`classifier.ts`) includes English plus weighted French, Spanish, and Hinglish keyword cues, the `82`-term `v4` vague lexicon covers English, Hinglish, French, and Spanish phrasing, and LLM extraction/probe prompts (`v1.4.1`) preserve verbatim multilingual quotes. Other languages or unrecognized phrasing fall back to the generic `other` schema unless overridden manually, and full `25`-case `eval:full` metrics on the new multilingual edge cases are pending.
-- **Fallback & privacy boundaries:** When `GROQ_API_KEY` is unavailable or Groq fails, `/api/analyze` switches to deterministic `rules_only` mode (showing vague terms and schema questions, without semantic slot confirmation or reply extraction). Client-side PII masking handles emails, URLs, and phones deterministically, while person names rely on greeting/sign-off heuristics rather than full NER (`D-7`).
-- **Rate limiting & human testing:** The `20 req/min` per-IP limit uses optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) with best-effort in-memory fallback when unconfigured. Timed `5`-session live website usability benchmarks (`P4.1`) remain open (`[AWAITING INPUT]`).
+- **Export & editor sync:** The Draft Brief exports as **Markdown** and **plain text** (browser Print/PDF export, `v1` Scope Baseline diff, and `#q=` Tap-to-Answer client links are queued on the roadmap). Typing manual edits inside the TipTap editor pauses automatic ledger sync until `Reset from ledger` is clicked, and manual TipTap prose edits are not persisted across reloads by the opt-in `localStorage` draft toggle.
+- **Conservative `κ` & language coverage:** Ambiguous or slightly differently phrased Extractor vs. Probe outputs intentionally fall back to `Unclear` (`κ = 0.3986` vs. human `0.6180`), protecting the `0%` unsupported-Confirmed invariant. Classifier (`classifier.ts`) covers English plus French, Spanish, and Hinglish cues; the `82`-term `v4` lexicon covers English, Hinglish, French, and Spanish phrasing.
+- **Fallback & privacy boundaries:** When all configured LLM providers fail or hit rate limits, `/api/analyze` falls back to deterministic `rules_only` mode. Client-side PII masking handles emails, URLs, and phones deterministically, while person names rely on greeting/sign-off heuristics rather than full NER (`D-7`).
+- **Rate limiting & human sessions:** The `20 req/min` per-IP limit uses optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) with in-memory fallback. Formal `P4.1` timed sessions and external Google Form response exports remain `[AWAITING INPUT]`.
 
 ---
 
@@ -84,7 +107,7 @@ Measured on the repository's `25`-case gold benchmark (`data/eval/gold/`, spanni
 ### Prerequisites
 
 - **Node.js** `>= 22` and `npm`
-- Optional: a [Groq](https://console.groq.com/) API key for full LLM extraction and Divergence Probe analysis (without a key, the app runs safely in deterministic `rules_only` mode)
+- Optional: a [Groq](https://console.groq.com/) API key (`GROQ_API_KEY`) and/or [NVIDIA NIM](https://build.nvidia.com/) API key (`NVIDIA_API_KEY`) for full LLM analysis (without a key, the app runs safely in deterministic `rules_only` mode)
 
 ### Run Locally
 
@@ -92,7 +115,7 @@ Measured on the repository's `25`-case gold benchmark (`data/eval/gold/`, spanni
 git clone https://github.com/Tejareddy-123-la/Brief-Ready-AKATSUKI.git
 cd Brief-Ready-AKATSUKI
 npm ci
-cp .env.example .env.local   # Optional: set GROQ_API_KEY (and GROQ_MODEL)
+cp .env.example .env.local   # Optional: set GROQ_API_KEY (and optional NVIDIA_API_KEY)
 npm run dev
 ```
 
@@ -100,15 +123,16 @@ Open http://localhost:3000 in your browser.
 
 ### Available Scripts
 
-| Script               | Purpose                                                                |
-| -------------------- | ---------------------------------------------------------------------- |
-| `npm run dev`        | Start local Next.js development server                                 |
-| `npm run build`      | Build production Next.js bundle                                        |
-| `npm run check`      | Run `typecheck`, `vitest run`, `prettier --check`, and `next build`    |
-| `npm run eval`       | Run `25`-case evaluation harness (`rules_only` without `GROQ_API_KEY`) |
-| `npm run eval:full`  | Run `25`-case evaluation harness loading `.env.local`                  |
-| `npm run e2e`        | Run Playwright end-to-end tests                                        |
-| `npm run boundaries` | Verify ownership boundaries in `ownership.json`                        |
+| Script                                           | Purpose                                                                                             |
+| ------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| `npm run dev`                                    | Start local Next.js development server                                                              |
+| `npm run build`                                  | Build production Next.js bundle                                                                     |
+| `npm run check`                                  | Run `typecheck`, `vitest run`, `prettier --check`, and `next build`                                 |
+| `npm run eval`                                   | Run `25`-case evaluation harness (`rules_only` without API key)                                     |
+| `npm run eval:full`                              | Run `25`-case evaluation harness loading `.env.local` (supports `--report`, `--only`, `--delay-ms`) |
+| `npm run eval:reconcile` / `eval:reconcile:full` | Run `10`-fixture reply reconciliation benchmark                                                     |
+| `npm run e2e`                                    | Run Playwright + `@axe-core/playwright` E2E suite (`RUN_LIVE_E2E=1` for unmocked live flow)         |
+| `npm run boundaries`                             | Verify ownership boundaries in `ownership.json`                                                     |
 
 ---
 
@@ -117,22 +141,22 @@ Open http://localhost:3000 in your browser.
 ```text
 .
 ├── src/
-│   ├── app/              # Next.js App Router pages and stateless API routes (/api/analyze, /api/reconcile)
-│   ├── components/       # Three-pane workspace UI (HighlightedRequest, LedgerPane, BriefEditorPane, ReplyReconcilePane)
+│   ├── app/              # Next.js App Router pages, favicon/icon, and stateless API routes (/api/analyze, /api/reconcile)
+│   ├── components/       # Three-tab workspace UI (HighlightedRequest, LedgerPane, BriefEditorPane, ClientQuestionsPane, ReplyReconcilePane)
 │   ├── contracts/        # Shared Zod schemas, types, and sample fixture
 │   ├── lib/
 │   │   ├── client/       # API client, TipTap provenance, draft storage, highlights, ledger state
 │   │   └── privacy/      # Browser-side PII masking/unmasking and offset round-tripping
 │   ├── server/
-│   │   ├── llm/          # Groq structured-output client, prompts, extractors, and Divergence Probe
-│   │   ├── pipeline/     # Segmenter, vague/entity rules, classifier, Grounding Verifier, labeler, reconcile, rate-limit
+│   │   ├── llm/          # Groq + NVIDIA NIM structured-output clients, fallback wrapper, prompts, extractors, Probe
+│   │   ├── pipeline/     # Segmenter, vague/entity rules, classifier, Verifier, labeler, reconcile, rate-limit
 │   │   └── questions/    # Priority question compiler
 │   └── shared/           # Template brief composer, state transitions, schema/lexicon loaders
-├── data/                 # 7 decision schemas, 82-term v4 lexicon, 52 anonymized requests, annotations, 25 gold & 10 reply eval cases
-├── eval/                 # Evaluation metrics (unsupported Confirmed, recall, Cohen's κ) and runner
-├── e2e/                  # Playwright end-to-end test suite
+├── data/                 # 7 decision schemas, 82-term v4 lexicon, 52 anonymized requests, annotations, 25 gold & 10 reply cases
+├── eval/                 # Evaluation metrics (unsupported Confirmed, recall, κ, --report) and analyze/reconcile runners
+├── e2e/                  # Playwright + @axe-core/playwright mocked and live E2E specs
 ├── docs/                 # Product architecture, pipeline, contracts, decisions, and plan PDF
-│   └── dev/              # Consolidated team workflow, handoffs, progress logs, tasks, research & reports
+│   └── dev/              # Team workflow, handoffs, progress logs, research, reports, and test-notes/
 ├── scripts/              # Repo boundary, sync, and progress board utilities
 ├── CONTRIBUTING.md       # Contribution guidelines
 ├── CODE_OF_CONDUCT.md    # Contributor Covenant v2.1
@@ -146,11 +170,11 @@ Open http://localhost:3000 in your browser.
 
 - **Contributing:** See [CONTRIBUTING.md](./CONTRIBUTING.md) and our [Code of Conduct](./CODE_OF_CONDUCT.md).
 - **Security & Privacy:** See [SECURITY.md](./SECURITY.md) for browser PII masking guarantees and vulnerability reporting.
-- **Team & Build Archive:** Internal engineering workflows, task lists, handoffs, research notes, and evaluation reports are archived under [docs/dev/](./docs/dev/README.md).
+- **Team & Build Archive:** Internal engineering workflows, task lists, handoffs, research notes, and test notes are archived under [docs/dev/](./docs/dev/README.md).
 - **License:** Released under the [MIT License](./LICENSE).
 
 ### AI & Runtime Disclosure
 
-- **Runtime model:** Groq-hosted LLM (`openai/gpt-oss-120b` default, configurable via `GROQ_MODEL`) behind strict `json_schema` output validation and deterministic code verification.
-- **Libraries:** Next.js, React, TypeScript, Tailwind CSS, TipTap (ProseMirror), Zod, `chrono-node`, `groq-sdk`, Vitest, and Playwright (see [package.json](./package.json)).
+- **Runtime model:** Groq-hosted LLM (`openai/gpt-oss-120b` default, configurable via `GROQ_MODEL`) with optional NVIDIA NIM fallback (`qwen/qwen4-35b-a3b`) behind strict `json_schema` output validation and deterministic code verification.
+- **Libraries:** Next.js, React, TypeScript, Tailwind CSS, TipTap (ProseMirror), Zod, `chrono-node`, `groq-sdk`, Vitest, Playwright, and `@axe-core/playwright` (see [package.json](./package.json)).
 - **Development assistance:** Built by Team AKATSUKI (`Janardhan S`, `Sameer S`, `Nikhil Sk`, `Teja L A`) with AI coding assistance (Google Antigravity; initial plan formatting and scaffold generation assisted by Claude).

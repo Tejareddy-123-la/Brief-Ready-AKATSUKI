@@ -1,0 +1,103 @@
+﻿{
+  "mode": "full",
+  "cases": 10,
+  "crashes": 0,
+  "hallucinatedPromotions": 0,
+  "promotionRecall": 0.5385,
+  "promotionPrecision": 0.875,
+  "conflictRecall": 0.5,
+  "conflictPrecision": 0.8,
+  "durationMs": 174897,
+  "perFixture": [
+    {
+      "id": "001",
+      "slug": "pph-logo-color",
+      "expectedPromoted": ["visual_style"],
+      "actualPromoted": ["visual_style"],
+      "expectedConflicts": [],
+      "actualConflicts": [],
+      "durationMs": 1393
+    },
+    {
+      "id": "002",
+      "slug": "pph-logo-budget",
+      "expectedPromoted": [],
+      "actualPromoted": [],
+      "expectedConflicts": [],
+      "actualConflicts": [],
+      "durationMs": 1646
+    },
+    {
+      "id": "003",
+      "slug": "gh-rchain-multilanguage",
+      "expectedPromoted": ["features", "integrations"],
+      "actualPromoted": [],
+      "expectedConflicts": [],
+      "actualConflicts": [],
+      "durationMs": 3878
+    },
+    {
+      "id": "004",
+      "slug": "gh-rchain-calendar",
+      "expectedPromoted": ["pages", "integrations"],
+      "actualPromoted": [],
+      "expectedConflicts": [],
+      "actualConflicts": [],
+      "durationMs": 1233
+    },
+    {
+      "id": "005",
+      "slug": "gh-rchain-mobile",
+      "expectedPromoted": ["backend_api"],
+      "actualPromoted": [],
+      "expectedConflicts": ["deliverable", "platforms", "store_release"],
+      "actualConflicts": [],
+      "durationMs": 1469
+    },
+    {
+      "id": "006",
+      "slug": "gh-rchain-invoice",
+      "expectedPromoted": [],
+      "actualPromoted": [],
+      "expectedConflicts": [],
+      "actualConflicts": ["deliverable"],
+      "durationMs": 1165
+    },
+    {
+      "id": "007",
+      "slug": "reddit-freelancewriters-copy-2024",
+      "expectedPromoted": [],
+      "actualPromoted": ["deadline"],
+      "expectedConflicts": ["deliverable", "budget"],
+      "actualConflicts": ["budget"],
+      "durationMs": 1382
+    },
+    {
+      "id": "008",
+      "slug": "scope-creep-crm-deadline",
+      "expectedPromoted": ["revisions"],
+      "actualPromoted": ["revisions"],
+      "expectedConflicts": ["integrations", "deadline"],
+      "actualConflicts": ["integrations", "deadline"],
+      "durationMs": 5151
+    },
+    {
+      "id": "009",
+      "slug": "hinglish-tap-reply",
+      "expectedPromoted": ["integrations", "deadline", "budget", "revisions"],
+      "actualPromoted": ["deadline", "budget", "revisions"],
+      "expectedConflicts": [],
+      "actualConflicts": [],
+      "durationMs": 11006
+    },
+    {
+      "id": "010",
+      "slug": "spanish-scope-addition-conflict",
+      "expectedPromoted": ["integrations", "revisions"],
+      "actualPromoted": ["integrations", "revisions"],
+      "expectedConflicts": ["payments"],
+      "actualConflicts": ["payments"],
+      "durationMs": 11505
+    }
+  ]
+}

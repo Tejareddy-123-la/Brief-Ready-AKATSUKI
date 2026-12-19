@@ -1,0 +1,534 @@
+﻿{
+  "mode": "full",
+  "cases": 25,
+  "crashes": 0,
+  "unsupportedConfirmedRate": 0,
+  "missingRecall": 0.8767,
+  "kappa": 0.3986,
+  "durationMs": 686844,
+  "report": {
+    "confusionMatrix": {
+      "confirmed": {
+        "confirmed": 16,
+        "unclear": 104,
+        "missing": 9
+      },
+      "unclear": {
+        "confirmed": 2,
+        "unclear": 55,
+        "missing": 10
+      },
+      "missing": {
+        "confirmed": 0,
+        "unclear": 18,
+        "missing": 128
+      }
+    },
+    "classifierCorrect": 21,
+    "classifierTotal": 25,
+    "latencyMs": {
+      "p50": 14026,
+      "p95": 21439,
+      "max": 24113
+    },
+    "topConfusions": [
+      {
+        "mismatch": "purpose:confirmed->unclear",
+        "count": 21
+      },
+      {
+        "mismatch": "deliverable:confirmed->unclear",
+        "count": 15
+      },
+      {
+        "mismatch": "features:confirmed->unclear",
+        "count": 13
+      },
+      {
+        "mismatch": "content_owner:confirmed->unclear",
+        "count": 9
+      },
+      {
+        "mismatch": "deadline:confirmed->unclear",
+        "count": 8
+      },
+      {
+        "mismatch": "acceptance:missing->unclear",
+        "count": 5
+      },
+      {
+        "mismatch": "budget:confirmed->unclear",
+        "count": 5
+      },
+      {
+        "mismatch": "design_reference:confirmed->unclear",
+        "count": 5
+      },
+      {
+        "mismatch": "integrations:confirmed->unclear",
+        "count": 5
+      },
+      {
+        "mismatch": "integrations:missing->unclear",
+        "count": 3
+      },
+      {
+        "mismatch": "platform:confirmed->unclear",
+        "count": 3
+      },
+      {
+        "mismatch": "platforms:confirmed->unclear",
+        "count": 3
+      },
+      {
+        "mismatch": "acceptance:confirmed->unclear",
+        "count": 2
+      },
+      {
+        "mismatch": "brand_tone:unclear->missing",
+        "count": 2
+      },
+      {
+        "mismatch": "content_owner:confirmed->missing",
+        "count": 2
+      }
+    ],
+    "perCase": [
+      {
+        "id": "001",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.5372,
+        "durationMs": 2584,
+        "mismatches": [
+          "features:confirmed->unclear",
+          "visual_style:unclear->missing",
+          "platform:confirmed->unclear",
+          "hosting:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "002",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.4262,
+        "durationMs": 2755,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "features:confirmed->unclear",
+          "design_reference:confirmed->unclear",
+          "budget:unclear->confirmed"
+        ]
+      },
+      {
+        "id": "003",
+        "expectedType": "website",
+        "predictedType": "other",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.7705,
+        "durationMs": 7602,
+        "mismatches": ["purpose:unclear->missing"]
+      },
+      {
+        "id": "004",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.2847,
+        "durationMs": 24113,
+        "mismatches": [
+          "purpose:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->missing",
+          "design_reference:confirmed->missing",
+          "platform:unclear->confirmed",
+          "integrations:confirmed->missing",
+          "budget:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "005",
+        "expectedType": "landing_page",
+        "predictedType": "branding",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.7778,
+        "kappa": 0.44,
+        "durationMs": 19301,
+        "mismatches": [
+          "purpose:confirmed->unclear",
+          "cta_goal:missing->unclear",
+          "content_owner:unclear->missing",
+          "hosting:missing->unclear"
+        ]
+      },
+      {
+        "id": "006",
+        "expectedType": "landing_page",
+        "predictedType": "landing_page",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.6,
+        "kappa": 0.16,
+        "durationMs": 18596,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "cta_goal:confirmed->missing",
+          "sections:missing->unclear",
+          "features:confirmed->missing",
+          "content_owner:confirmed->unclear",
+          "design_reference:confirmed->unclear",
+          "hosting:confirmed->missing",
+          "acceptance:missing->unclear"
+        ]
+      },
+      {
+        "id": "007",
+        "expectedType": "landing_page",
+        "predictedType": "landing_page",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.6111,
+        "durationMs": 12869,
+        "mismatches": ["deliverable:confirmed->unclear", "purpose:confirmed->unclear"]
+      },
+      {
+        "id": "008",
+        "expectedType": "ecommerce",
+        "predictedType": "mobile_app",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8333,
+        "kappa": 0.3519,
+        "durationMs": 17959,
+        "mismatches": [
+          "purpose:confirmed->unclear",
+          "platform:confirmed->unclear",
+          "features:confirmed->unclear",
+          "design_reference:confirmed->missing",
+          "integrations:confirmed->unclear",
+          "deadline:confirmed->unclear",
+          "acceptance:missing->unclear"
+        ]
+      },
+      {
+        "id": "009",
+        "expectedType": "ecommerce",
+        "predictedType": "ecommerce",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8571,
+        "kappa": 0.5833,
+        "durationMs": 16882,
+        "mismatches": [
+          "purpose:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:missing->unclear",
+          "budget:unclear->missing"
+        ]
+      },
+      {
+        "id": "010",
+        "expectedType": "ecommerce",
+        "predictedType": "ecommerce",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.6,
+        "kappa": 0.1667,
+        "durationMs": 3116,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "catalog_size:confirmed->unclear",
+          "platform:confirmed->unclear",
+          "features:confirmed->unclear",
+          "payments:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "design_reference:confirmed->unclear",
+          "integrations:confirmed->unclear",
+          "deadline:missing->unclear",
+          "acceptance:missing->unclear"
+        ]
+      },
+      {
+        "id": "011",
+        "expectedType": "mobile_app",
+        "predictedType": "mobile_app",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.5,
+        "durationMs": 10730,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "backend_api:unclear->missing",
+          "budget:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "012",
+        "expectedType": "mobile_app",
+        "predictedType": "mobile_app",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8571,
+        "kappa": 0.3636,
+        "durationMs": 16574,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "platforms:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "features:confirmed->unclear",
+          "integrations:confirmed->unclear",
+          "store_release:confirmed->unclear",
+          "budget:missing->unclear"
+        ]
+      },
+      {
+        "id": "013",
+        "expectedType": "branding",
+        "predictedType": "branding",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.375,
+        "durationMs": 15484,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "concepts:unclear->missing",
+          "brand_tone:unclear->missing",
+          "usage_channels:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "014",
+        "expectedType": "branding",
+        "predictedType": "branding",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.2661,
+        "durationMs": 19633,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "design_reference:confirmed->unclear",
+          "usage_channels:unclear->missing",
+          "content_owner:confirmed->missing",
+          "deadline:confirmed->unclear",
+          "budget:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "015",
+        "expectedType": "content",
+        "predictedType": "content",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8,
+        "kappa": 0.2941,
+        "durationMs": 7085,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "brand_tone:unclear->missing",
+          "content_owner:confirmed->unclear",
+          "publish_channel:missing->unclear",
+          "deadline:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "016",
+        "expectedType": "other",
+        "predictedType": "other",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.6,
+        "durationMs": 8438,
+        "mismatches": ["deliverable:unclear->missing"]
+      },
+      {
+        "id": "017",
+        "expectedType": "mobile_app",
+        "predictedType": "mobile_app",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8,
+        "kappa": 0.2742,
+        "durationMs": 13722,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "platforms:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "screens:confirmed->unclear",
+          "features:confirmed->unclear",
+          "backend_api:confirmed->unclear",
+          "integrations:missing->unclear",
+          "store_release:confirmed->unclear",
+          "acceptance:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "018",
+        "expectedType": "landing_page",
+        "predictedType": "landing_page",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.5,
+        "kappa": 0.2,
+        "durationMs": 21439,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "cta_goal:confirmed->missing",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "integrations:missing->unclear",
+          "deadline:confirmed->unclear",
+          "acceptance:missing->unclear"
+        ]
+      },
+      {
+        "id": "019",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 1,
+        "durationMs": 14026,
+        "mismatches": []
+      },
+      {
+        "id": "020",
+        "expectedType": "other",
+        "predictedType": "branding",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0,
+        "durationMs": 7095,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "deadline:confirmed->unclear",
+          "revisions:confirmed->unclear",
+          "acceptance:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "021",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.6667,
+        "kappa": 0.2075,
+        "durationMs": 4500,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "pages:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "design_reference:confirmed->unclear",
+          "deadline:confirmed->unclear",
+          "budget:confirmed->unclear",
+          "acceptance:missing->unclear"
+        ]
+      },
+      {
+        "id": "022",
+        "expectedType": "ecommerce",
+        "predictedType": "ecommerce",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.6,
+        "kappa": 0.3,
+        "durationMs": 20607,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "payments:confirmed->unclear",
+          "shipping_tax:missing->unclear",
+          "content_owner:confirmed->unclear",
+          "visual_style:missing->unclear",
+          "integrations:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "023",
+        "expectedType": "website",
+        "predictedType": "website",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.6667,
+        "kappa": 0.1716,
+        "durationMs": 16512,
+        "mismatches": [
+          "deliverable:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "pages:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "hosting:confirmed->unclear",
+          "integrations:missing->unclear",
+          "deadline:confirmed->unclear",
+          "budget:confirmed->unclear",
+          "revisions:confirmed->unclear"
+        ]
+      },
+      {
+        "id": "024",
+        "expectedType": "mobile_app",
+        "predictedType": "mobile_app",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 0.8333,
+        "kappa": 0.6939,
+        "durationMs": 10862,
+        "mismatches": [
+          "platforms:confirmed->unclear",
+          "purpose:confirmed->unclear",
+          "store_release:missing->unclear"
+        ]
+      },
+      {
+        "id": "025",
+        "expectedType": "landing_page",
+        "predictedType": "landing_page",
+        "crashed": false,
+        "unsupportedConfirmed": 0,
+        "missingRecall": 1,
+        "kappa": 0.4247,
+        "durationMs": 14118,
+        "mismatches": [
+          "purpose:confirmed->unclear",
+          "cta_goal:confirmed->unclear",
+          "features:confirmed->unclear",
+          "content_owner:confirmed->unclear",
+          "integrations:confirmed->unclear",
+          "deadline:confirmed->unclear"
+        ]
+      }
+    ]
+  }
+}
