@@ -37,7 +37,11 @@
 
 ---
 
-## 4. Google Form Feedback Check (`https://forms.gle/kxPc3ELKj4AGA7kc7`)
+## 4. Google Form Feedback (`https://forms.gle/kxPc3ELKj4AGA7kc7`)
 
-- Inspected in Chrome (`2026-12-19`): resolves to respondent-only `viewform` (`Untitled form`, `10` required questions covering user role, vague-request frequency, 10s clarity, ease `1–5`, label clarity, accuracy `1–5`, question usability `As is / With edits / Wouldn't use`, privacy comfort, time savings, and open feedback).
-- Owner `Responses` summary is not accessible from the signed-in respondent view (`[AWAITING INPUT: export response summary/CSV from the form owner]`). Existing primary research on file remains `13` practitioner interviews + `25` P2.4 survey responses ([p2.4-summary.md](../research/p2.4-summary.md)).
+- Exported responses (`docs/User Quick feedback.xlsx`, `n = 9`: `8` Student team, `1` Freelancer; see [user-feedback.md](./user-feedback.md)):
+  - **`8/9` (`88.9%`)** understood what BriefReady does within `10` seconds (`9/9` Yes/Somewhat).
+  - **`7/9` (`77.8%`)** would send the generated questions **"As is"** (`2/9` With edits, `0` Wouldn't use — exceeding the `>= 70%` target).
+  - **`9/9` (`100%`)** said BriefReady would **Definitely** (`6/9`) or **Probably** (`3/9`) save time / reduce back-and-forth.
+  - **`7/9` (`77.8%`)** felt comfortable via quotes + PII masking (`2/9` Somewhat, `0` No) and understood highlights/labels (`7/9` Yes, `2/9` Somewhat).
+  - Ease (`3.67/5` mean, `4/5` median) and accuracy (`3.78/5` mean, `4/5` median) had `6/9` (`66.7%`) rating `4–5/5`, while `2/9` rated `1/5` on ease (reflecting live `rules_only` fallback / brief PDF request: `"Add an option to download the final project brief as a PDF for easy sharing with clients"`).

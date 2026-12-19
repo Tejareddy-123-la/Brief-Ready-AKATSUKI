@@ -6,8 +6,9 @@ All measured automated, LLM-benchmark, browser, accessibility, performance, and 
 
 ## Contents
 
-- [eval-benchmarks.md](./eval-benchmarks.md) — `25`-case gold benchmark (`rules_only` + Groq `120b` + `20b` + NVIDIA), `10`-fixture reply reconciliation benchmarks (pre-fix vs. post-fix), and `52`-corpus stress test.
-- [browser-and-a11y-tests.md](./browser-and-a11y-tests.md) — Chrome DevTools MCP (`lighthouse_audit`, `performance_start_trace`, 3-cycle stability), Playwright + `@axe-core/playwright` WCAG 2.1 AA runs, live Vercel smoke test, and Google Form inspection.
+- [eval-benchmarks.md](./eval-benchmarks.md) — `25`-case gold benchmark (`rules_only` + Groq `120b` + `20b` + NVIDIA), `10`-fixture reply reconciliation benchmarks (pre-fix vs. post-fix), and `52`-corpus stress results.
+- [browser-and-a11y-tests.md](./browser-and-a11y-tests.md) — Chrome DevTools MCP (`lighthouse_audit`, `performance_start_trace`, 3-cycle stability), Playwright + `@axe-core/playwright` WCAG 2.1 AA runs, and live Vercel smoke test.
+- [user-feedback.md](./user-feedback.md) — `9`-respondent live website Google Form usability survey (`77.8%` send "As is", `100%` time-saving, median `4/5` ease & accuracy).
 - [eval-full-120b-report.json](./eval-full-120b-report.json) — Raw PII-free JSON report from the `25`-case `openai/gpt-oss-120b` run (`--report`).
 - [eval-reconcile-postfix.json](./eval-reconcile-postfix.json) — Raw PII-free JSON report from the post-fix `10`-fixture reply reconciliation run (`eval:reconcile:full`).
 
@@ -25,4 +26,4 @@ All measured automated, LLM-benchmark, browser, accessibility, performance, and 
 | `RUN_LIVE_E2E=1 npm run e2e`           | Unmocked full-stack flow (`GROQ_API_KEY_2` `120b`)                                           | Passed (`49.0s`): Section 8 worked example + PII/injection + reconcile + `400`/`413`                                                                      | **PASS (`120b`)**             |
 | Production Chrome DevTools Audit       | `npm run start` (`http://localhost:3000`): LCP, CLS, Lighthouse                              | Landing `LCP 345ms`, `CLS 0.00`; A11y **100**, SEO **100**, Best Practices **96 → fixed `/favicon.ico`**, `0` form-ID issues                              | **PASS**                      |
 | Live Vercel Smoke Test                 | `https://brief-ready-akatsuki.vercel.app/` in Chrome                                         | PII masking, Builder edit/revert, questions, mobile `375x812` work; returned `rules_only` (stale `GROQ_API_KEY`) & `/favicon.ico` `404` (fixed on branch) | **NEEDS DEPLOY + ENV UPDATE** |
-| Google Form Feedback                   | `https://forms.gle/kxPc3ELKj4AGA7kc7`                                                        | Respondent-only `viewform` (`10` questions); responses tab inaccessible (`[AWAITING INPUT: export CSV/summary]`)                                          | **AWAITING OWNER EXPORT**     |
+| Google Form Feedback                   | `https://forms.gle/kxPc3ELKj4AGA7kc7` (`n = 9`)                                              | `88.9%` 10s clarity, **`77.8%` questions "As is"** (`100%` usable), **`100%` saves time**, `4/5` median ease & accuracy                                   | **VERIFIED**                  |

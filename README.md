@@ -90,6 +90,7 @@ Measured across our `25`-case gold benchmark (`data/eval/gold/`), `10` reply rec
 | **Production performance & Lighthouse**          | **`LCP 345ms`, `CLS 0.00` · A11y `100` · SEO `100`**                       | Chrome DevTools trace + Lighthouse on `npm run start` (`/favicon.ico` `404` fixed post-audit)                                       |
 | **Human–human annotation agreement**             | **`74.69%` (`298/399`), `κ = 0.6180`**                                     | `30` corpus requests independently labeled across `7` schemas                                                                       |
 | **Primary research (P2.4)**                      | **`13/13` positive interviews · `25` survey (`80%` median vague)**         | [p2.4-summary.md](./docs/dev/research/p2.4-summary.md) & [p2.4-survey-responses.csv](./docs/dev/research/p2.4-survey-responses.csv) |
+| **Live user feedback (`n = 9`)**                 | **`77.8%` send questions "As is" (`100%` usable) · `100%` saves time**     | [user-feedback.md](./docs/dev/test-notes/user-feedback.md) (`88.9%` 10s clarity, `4/5` median ease & accuracy; `1` PDF request)     |
 
 See [docs/dev/test-notes/README.md](./docs/dev/test-notes/README.md) for the full confusion matrix, per-case breakdown, and Chrome DevTools audit logs.
 
@@ -98,7 +99,7 @@ See [docs/dev/test-notes/README.md](./docs/dev/test-notes/README.md) for the ful
 - **Export & editor sync:** The Draft Brief exports as **Markdown** and **plain text** (browser Print/PDF export, `v1` Scope Baseline diff, and `#q=` Tap-to-Answer client links are queued on the roadmap). Typing manual edits inside the TipTap editor pauses automatic ledger sync until `Reset from ledger` is clicked, and manual TipTap prose edits are not persisted across reloads by the opt-in `localStorage` draft toggle.
 - **Conservative `κ` & language coverage:** Ambiguous or slightly differently phrased Extractor vs. Probe outputs intentionally fall back to `Unclear` (`κ = 0.3986` vs. human `0.6180`), protecting the `0%` unsupported-Confirmed invariant. Classifier (`classifier.ts`) covers English plus French, Spanish, and Hinglish cues; the `82`-term `v4` lexicon covers English, Hinglish, French, and Spanish phrasing.
 - **Fallback & privacy boundaries:** When all configured LLM providers fail or hit rate limits, `/api/analyze` falls back to deterministic `rules_only` mode. Client-side PII masking handles emails, URLs, and phones deterministically, while person names rely on greeting/sign-off heuristics rather than full NER (`D-7`).
-- **Rate limiting & human sessions:** The `20 req/min` per-IP limit uses optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) with in-memory fallback. Formal `P4.1` timed sessions and external Google Form response exports remain `[AWAITING INPUT]`.
+- **Rate limiting & user feedback:** The `20 req/min` per-IP limit uses optional Upstash Redis REST (`UPSTASH_REDIS_REST_URL` + `UPSTASH_REDIS_REST_TOKEN`) with in-memory fallback. `9` live-site Google Form evaluations are recorded in [user-feedback.md](./docs/dev/test-notes/user-feedback.md) (where `2/9` respondents rated ease `1/5` and `1` requested PDF export), while the `5` structured facilitator `P4.1` lab logs remain `[AWAITING INPUT]`.
 
 ---
 
